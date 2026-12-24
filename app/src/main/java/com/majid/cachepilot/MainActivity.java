@@ -71,15 +71,16 @@ public class MainActivity extends Activity {
         MosaicView mosaic = new MosaicView(this); backdrop.addView(mosaic, new FrameLayout.LayoutParams(-1,-1));
         ScrollView scroll = new ScrollView(this); scroll.setFillViewport(true); scroll.setClipToPadding(false);
         content = new LinearLayout(this); content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(dp(18),dp(20),dp(18),dp(28)); content.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        content.setPadding(dp(18),dp(42),dp(18),dp(28)); content.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         scroll.addView(content); backdrop.addView(scroll); setContentView(backdrop);
 
         LinearLayout header=new LinearLayout(this); header.setGravity(Gravity.CENTER_VERTICAL); header.setOrientation(LinearLayout.HORIZONTAL);
         LinearLayout heading=new LinearLayout(this); heading.setOrientation(LinearLayout.VERTICAL); heading.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1));
         heading.addView(label("CachePilot",27,0xFF20263A,true));
         heading.addView(label("مدیریت هوشمند حافظهٔ کش",13,0xFF69748C,false));
-        TextView logo=label("✦",24,0xFFFFFFFF,true); logo.setGravity(Gravity.CENTER);
-        logo.setBackground(glass(0xFF667EEA,0xFF62C6B8,0x88FFFFFF)); LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(dp(54),dp(54)); lp.setMargins(dp(12),0,0,0); header.addView(logo,lp);
+        ImageView logo=new ImageView(this); logo.setImageResource(R.drawable.cachepilot_logo); logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        logo.setBackground(glass(0xFF667EEA,0xFF62C6B8,0x88FFFFFF)); logo.setPadding(dp(2),dp(2),dp(2),dp(2));
+        LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(dp(66),dp(66)); lp.setMargins(dp(12),0,0,0); header.addView(logo,lp);
         header.addView(heading); content.addView(header);
 
         LinearLayout hero=verticalCard(); LinearLayout.LayoutParams hp=new LinearLayout.LayoutParams(-1,-2); hp.setMargins(0,dp(22),0,dp(14)); content.addView(hero,hp);
@@ -155,12 +156,20 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams txp=new LinearLayout.LayoutParams(0,-2,1); txp.setMargins(dp(10),0,0,0); card.addView(texts,txp);
         TextView name=label(a.label,14,0xFF28334A,true); name.setMaxLines(1); name.setEllipsize(android.text.TextUtils.TruncateAt.END); texts.addView(name);
         TextView info=label(fmt(a.cache)+" کش",12,0xFF758098,false); info.setPadding(0,dp(3),0,0); texts.addView(info);
-        TextView icon=label("▤",20,0xFF5369C8,true); icon.setGravity(Gravity.CENTER); icon.setBackground(glass(0xFFE8ECFF,0xFFDCEBFA,0x99FFFFFF));
-        LinearLayout.LayoutParams ip=new LinearLayout.LayoutParams(dp(42),dp(42)); card.addView(icon,ip);
-        TextView open=action("مدیریت",0xFFE8EDFC,0xFF4058B2,()->{
+        ImageView icon=new ImageView(this); icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        try { icon.setImageDrawable(getPackageManager().getApplicationIcon(a.pkg)); }
+        catch(Exception ignored) { icon.setImageResource(android.R.drawable.sym_def_app_icon); }
+        icon.setBackground(glass(0xFFE8ECFF,0xFFDCEBFA,0x99FFFFFF)); icon.setPadding(dp(3),dp(3),dp(3),dp(3));
+        LinearLayout.LayoutParams ip=new LinearLayout.LayoutParams(dp(44),dp(44)); card.addView(icon,ip);
+        Runnable manage=()->{
             try { startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+a.pkg))); }
             catch(Exception e){ Toast.makeText(this,"بازکردن تنظیمات ممکن نیست",Toast.LENGTH_SHORT).show(); }
-        });
+        };
+        card.setClickable(true); card.setFocusable(true);
+        card.setForeground(new android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf(0x22705CE8), null, null));
+        card.setOnClickListener(v->manage.run());
+        TextView open=action("مدیریت",0xFFE8EDFC,0xFF4058B2,manage);
         LinearLayout.LayoutParams op=new LinearLayout.LayoutParams(-2,-2); op.setMargins(dp(8),0,0,0); card.addView(open,op);
     }
 
