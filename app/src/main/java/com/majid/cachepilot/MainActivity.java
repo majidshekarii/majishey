@@ -28,7 +28,7 @@ import java.util.*;
 
 public class MainActivity extends Activity {
     private LinearLayout content, appList;
-    private TextView totalValue, appCount, hint;
+    private TextView totalValue, appCount, hint, grantAccess;
     private CacheChart chart;
     private Typeface vazir;
     private final List<AppCache> apps = new ArrayList<>();
@@ -112,8 +112,8 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(-1,-2); tp.setMargins(0,dp(5),0,dp(8)); content.addView(tools,tp);
 
         hint=label("",11,0xFF65718A,false); hint.setPadding(dp(4),0,dp(4),dp(8)); content.addView(hint);
-        TextView grant=action("فعال‌سازی دسترسی آمار مصرف",0xFF273653,Color.WHITE,()->startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)));
-        LinearLayout.LayoutParams gp=new LinearLayout.LayoutParams(-1,-2); gp.bottomMargin=dp(12); content.addView(grant,gp);
+        grantAccess=action("فعال‌سازی دسترسی آمار مصرف",0xFF273653,Color.WHITE,()->startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)));
+        LinearLayout.LayoutParams gp=new LinearLayout.LayoutParams(-1,-2); gp.bottomMargin=dp(12); content.addView(grantAccess,gp);
 
         appList=new LinearLayout(this); appList.setOrientation(LinearLayout.VERTICAL); content.addView(appList);
     }
@@ -130,15 +130,21 @@ public class MainActivity extends Activity {
         } catch(Exception e) { return false; }
     }
 
+    private void updatePermissionUi() {
+        boolean allowed = hasUsageAccess();
+        if (hint != null) hint.setVisibility(allowed ? View.GONE : View.VISIBLE);
+        if (grantAccess != null) grantAccess.setVisibility(allowed ? View.GONE : View.VISIBLE);
+        if (!allowed && hint != null) hint.setText("برای نمایش آمار، دسترسی Usage access را فعال کن.");
+    }
+
     private void loadApps() {
         if (appList==null || loading) return;
+        updatePermissionUi();
         if (!hasUsageAccess()) {
             totalValue.setText("نیازمند دسترسی"); appCount.setText("برای نمایش آمار، دسترسی لازم است");
-            hint.setText("دسترسی Usage access را فعال کن و به برنامه برگرد.");
             chart.setHistory(readHistory()); return;
         }
         loading = true;
-        hint.setText("در حال بررسی برنامه‌ها…");
         worker.execute(() -> {
             List<AppCache> found = new ArrayList<>();
             long total = 0;
@@ -170,10 +176,10 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 loading = false;
                 if (isFinishing() || isDestroyed()) return;
+                updatePermissionUi();
                 apps.clear(); apps.addAll(found); appList.removeAllViews();
                 totalValue.setText(fmt(totalBytes));
                 appCount.setText(apps.size()+" برنامه قابل‌مدیریت");
-                hint.setText("فهرست برنامه‌های دارای آیکون اجرا · پردازش در پس‌زمینه");
                 saveToday(totalBytes); chart.setHistory(readHistory());
                 for(AppCache a:apps) addAppCard(a);
             });
