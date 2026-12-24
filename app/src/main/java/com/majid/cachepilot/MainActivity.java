@@ -69,7 +69,7 @@ public class MainActivity extends Activity {
 
     private int dp(float v) { return (int)(v * getResources().getDisplayMetrics().density + .5f); }
     private TextView label(String s, float size, int color, boolean bold) {
-        TextView t = new TextView(this); t.setText(tr(s)); t.setTextSize(size); t.setTextColor(color);
+        TextView t = new TextView(this); t.setText(tr(s)); t.setTextSize(size); if (isDark() && (Color.red(color)*299+Color.green(color)*587+Color.blue(color)*114)/1000 < 145) color=0xFFE7ECF5; t.setTextColor(color);
         t.setGravity((isFa()?Gravity.RIGHT:Gravity.LEFT) | Gravity.CENTER_VERTICAL); t.setTypeface(vazir, bold ? Typeface.BOLD : Typeface.NORMAL);
         t.setIncludeFontPadding(true); t.setTextDirection(isFa()?View.TEXT_DIRECTION_RTL:View.TEXT_DIRECTION_LTR); return t;
     }
@@ -133,7 +133,7 @@ public class MainActivity extends Activity {
 
     private LinearLayout verticalCard() {
         LinearLayout c=new LinearLayout(this); c.setOrientation(LinearLayout.VERTICAL); c.setPadding(dp(17),dp(16),dp(17),dp(16));
-        c.setBackground(glass(0xEFFFFFFF,0xCFEFF4FC,0xBFFFFFFF)); c.setElevation(dp(5)); return c;
+        c.setBackground(isDark()?glass(0xFF293348,0xFF202A3C,0xFF3B4962):glass(0xEFFFFFFF,0xCFEFF4FC,0xBFFFFFFF)); c.setElevation(dp(5)); return c;
     }
 
     private boolean hasUsageAccess() {
@@ -154,7 +154,7 @@ public class MainActivity extends Activity {
         if (appList==null || loading) return;
         updatePermissionUi();
         if (!hasUsageAccess()) {
-            totalValue.setText("نیازمند دسترسی"); appCount.setText("برای نمایش آمار، دسترسی لازم است");
+            totalValue.setText(tr("نیازمند دسترسی")); appCount.setText(tr("برای نمایش آمار، دسترسی لازم است"));
             chart.setHistory(readHistory()); return;
         }
         loading = true;
@@ -192,7 +192,7 @@ public class MainActivity extends Activity {
                 updatePermissionUi();
                 apps.clear(); apps.addAll(found); appList.removeAllViews();
                 totalValue.setText(fmt(totalBytes));
-                appCount.setText(apps.size()+" برنامه قابل‌مدیریت");
+                appCount.setText(apps.size()+(isFa()?" برنامه قابل‌مدیریت":" manageable apps"));
                 saveToday(totalBytes); chart.setHistory(readHistory());
                 for(AppCache a:apps) addAppCard(a);
             });
@@ -201,7 +201,7 @@ public class MainActivity extends Activity {
 
     private void addAppCard(AppCache a) {
         LinearLayout card=new LinearLayout(this); card.setGravity(Gravity.CENTER_VERTICAL); card.setOrientation(LinearLayout.HORIZONTAL);
-        card.setPadding(dp(13),dp(12),dp(13),dp(12)); card.setBackground(glass(0xEFFFFFFF,0xDDF3F5FB,0xBFFFFFFF)); card.setElevation(dp(2));
+        card.setPadding(dp(13),dp(12),dp(13),dp(12)); card.setBackground(isDark()?glass(0xFF293348,0xFF202A3C,0xFF3B4962):glass(0xEFFFFFFF,0xDDF3F5FB,0xBFFFFFFF)); card.setElevation(dp(2));
         LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,-2); cp.setMargins(0,0,0,dp(9)); appList.addView(card,cp); card.setAlpha(0f); card.setTranslationY(dp(14)); card.animate().alpha(1f).translationY(0f).setDuration(280).setStartDelay(Math.min(appList.getChildCount()*28,420)).start();
         ImageView icon=new ImageView(this); icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
         icon.setImageDrawable(a.icon != null ? a.icon : getDrawable(android.R.drawable.sym_def_app_icon));
@@ -210,7 +210,7 @@ public class MainActivity extends Activity {
         LinearLayout texts=new LinearLayout(this); texts.setOrientation(LinearLayout.VERTICAL); texts.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout.LayoutParams txp=new LinearLayout.LayoutParams(0,-2,1); txp.setMargins(dp(10),0,0,0); card.addView(texts,txp);
         TextView name=label(a.label,14,0xFF28334A,true); name.setMaxLines(1); name.setEllipsize(android.text.TextUtils.TruncateAt.END); texts.addView(name);
-        TextView info=label(fmt(a.cache)+" کش",12,0xFF758098,false); info.setPadding(0,dp(3),0,0); texts.addView(info);
+        TextView info=label(fmt(a.cache)+(isFa()?" کش":" cache"),12,0xFF758098,false); info.setPadding(0,dp(3),0,0); texts.addView(info);
         Runnable manage=()->{
             try { startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+a.pkg))); }
             catch(Exception e){ Toast.makeText(this,"بازکردن تنظیمات ممکن نیست",Toast.LENGTH_SHORT).show(); }
@@ -283,9 +283,9 @@ public class MainActivity extends Activity {
                 canvas.drawRoundRect(x,bottom-bh,x+barW,bottom,barW/2,barW/2,p); p.setShader(null);
             }
             p.setTypeface(typeface);p.setTextSize(dp(9));p.setColor(0xFF8992A6);p.setTextAlign(Paint.Align.LEFT);
-            canvas.drawText("۳۰ روز قبل",left,bottom+dp(18),p);p.setTextAlign(Paint.Align.CENTER);
-            canvas.drawText("۱۵",w/2,bottom+dp(18),p);p.setTextAlign(Paint.Align.RIGHT);
-            canvas.drawText("امروز",right,bottom+dp(18),p);
+            canvas.drawText(isFa()?"۳۰ روز قبل":"30 days ago",left,bottom+dp(18),p);p.setTextAlign(Paint.Align.CENTER);
+            canvas.drawText("15",w/2,bottom+dp(18),p);p.setTextAlign(Paint.Align.RIGHT);
+            canvas.drawText(isFa()?"امروز":"Today",right,bottom+dp(18),p);
         }
     }
 
