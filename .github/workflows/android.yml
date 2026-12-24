@@ -71,3 +71,5 @@ jobs:
           name: CachePilot-1.6-signed
           path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
+
+# CachePilot 1.6 release workflow
