@@ -226,7 +226,7 @@ public class MainActivity extends Activity {
     private void clearAllCaches() {
         new AlertDialog.Builder(this).setTitle(tr("پاک‌سازی همه کش‌ها")).setMessage(tr("برای پاک‌سازی کش برنامه‌ها، پنجره مدیریت حافظه اندروید باز می‌شود. نتیجه به نسخه اندروید و مجوزهای سیستم بستگی دارد."))
         .setNegativeButton(isFa()?"انصراف":"Cancel",(d,w)->{}).setPositiveButton(isFa()?"ادامه":"Continue",(d,w)->{
-            try { Intent i=new Intent(Settings.ACTION_MANAGE_STORAGE); startActivityForResult(i,REQ_CLEAR_CACHE); }
+            try { Intent i=new Intent(StorageManager.ACTION_MANAGE_STORAGE); startActivityForResult(i,REQ_CLEAR_CACHE); }
             catch(Exception e){ Toast.makeText(this,tr("امکان بازکردن مدیریت حافظه وجود ندارد."),Toast.LENGTH_LONG).show(); }
         }).show();
     }
@@ -236,7 +236,7 @@ public class MainActivity extends Activity {
         TextView p=label("دسترسی‌ها",16,0xFF273653,true); box.addView(p);
         LinearLayout accessRow=new LinearLayout(this); accessRow.setGravity(Gravity.CENTER_VERTICAL); accessRow.setPadding(0,dp(8),0,dp(12));
         TextView accessLabel=label("دسترسی آمار مصرف",14,0xFF39445B,false); accessRow.addView(accessLabel,new LinearLayout.LayoutParams(0,-2,1));
-        Switch access=new Switch(this); access.setChecked(hasUsageAccess()); access.setOnCheckedChangeListener((b,on)->{ b.setChecked(hasUsageAccess()); try { startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)); } catch(Exception ignored){} Toast.makeText(this,tr("برای تغییر وضعیت، صفحه دسترسی آمار مصرف باز می‌شود. خاموش‌کردن دسترسی باید از همان صفحه انجام شود."),Toast.LENGTH_LONG).show(); }); accessRow.addView(access); box.addView(accessRow);
+        Switch access=new Switch(this); access.setChecked(hasUsageAccess()); access.setOnClickListener(v->{ try { startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)); } catch(Exception ignored){} Toast.makeText(this,tr("برای تغییر وضعیت، صفحه دسترسی آمار مصرف باز می‌شود. خاموش‌کردن دسترسی باید از همان صفحه انجام شود."),Toast.LENGTH_LONG).show(); }); accessRow.addView(access); box.addView(accessRow);
         box.addView(label("قالب برنامه",16,0xFF273653,true));
         RadioGroup themes=new RadioGroup(this); themes.setOrientation(RadioGroup.VERTICAL);
         addChoice(themes,"مطابق دستگاه","system"); addChoice(themes,"روشن","light"); addChoice(themes,"تیره","dark"); box.addView(themes);
