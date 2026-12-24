@@ -324,7 +324,7 @@ public class MainActivity extends Activity {
     private void closeDrawer() {
         if(!drawerOpen || drawerLayer==null) return;
         drawerOpen=false; final FrameLayout layer=drawerLayer; final FrameLayout panel=drawerPanel;
-        int width=(int)(getResources().getDisplayMetrics().widthPixels*.88f);
+        int width=getResources().getDisplayMetrics().widthPixels;
         boolean fromRight=drawerOnRight();
         panel.animate().translationX(fromRight?width:-width).setDuration(240).withEndAction(()->{if(rootLayout!=null)rootLayout.removeView(layer);drawerLayer=null;drawerPanel=null;}).start();
         layer.animate().alpha(0f).setDuration(200).start();
