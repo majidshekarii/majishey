@@ -11,6 +11,9 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.graphics.*;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.Drawable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Process;
@@ -31,10 +34,12 @@ public class MainActivity extends Activity {
     private final List<AppCache> apps = new ArrayList<>();
     private static final String PREFS = "cache_history";
     private static final DateTimeFormatter KEY = DateTimeFormatter.ISO_LOCAL_DATE;
+    private final ExecutorService worker = Executors.newSingleThreadExecutor();
+    private volatile boolean loading = false;
 
     private static class AppCache {
-        String label, pkg; long cache;
-        AppCache(String l, String p, long c) { label=l; pkg=p; cache=c; }
+        String label, pkg; long cache; Drawable icon;
+        AppCache(String l, String p, long c, Drawable i) { label=l; pkg=p; cache=c; icon=i; }
     }
 
     @Override public void onCreate(Bundle b) {
@@ -48,6 +53,7 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onResume() { super.onResume(); if (content != null) loadApps(); }
+    @Override protected void onDestroy() { worker.shutdownNow(); super.onDestroy(); }
 
     private int dp(float v) { return (int)(v * getResources().getDisplayMetrics().density + .5f); }
     private TextView label(String s, float size, int color, boolean bold) {
@@ -125,42 +131,67 @@ public class MainActivity extends Activity {
     }
 
     private void loadApps() {
-        if (appList==null) return;
-        appList.removeAllViews(); apps.clear();
+        if (appList==null || loading) return;
         if (!hasUsageAccess()) {
             totalValue.setText("نیازمند دسترسی"); appCount.setText("برای نمایش آمار، دسترسی لازم است");
             hint.setText("دسترسی Usage access را فعال کن و به برنامه برگرد.");
-            chart.setHistory(readHistory());
-            return;
+            chart.setHistory(readHistory()); return;
         }
-        hint.setText("برای پاک‌کردن کش، صفحهٔ اطلاعات هر برنامه را باز کن.");
-        PackageManager pm=getPackageManager(); StorageStatsManager sm=(StorageStatsManager)getSystemService(Context.STORAGE_STATS_SERVICE);
-        UUID uuid=StorageManager.UUID_DEFAULT; long total=0;
-        for (ApplicationInfo ai:pm.getInstalledApplications(PackageManager.GET_META_DATA)) {
+        loading = true;
+        hint.setText("در حال بررسی برنامه‌ها…");
+        worker.execute(() -> {
+            List<AppCache> found = new ArrayList<>();
+            long total = 0;
             try {
-                StorageStats st=sm.queryStatsForPackage(uuid,ai.packageName,Process.myUserHandle());
-                long c=st.getCacheBytes(); apps.add(new AppCache(pm.getApplicationLabel(ai).toString(),ai.packageName,c)); total+=c;
+                PackageManager pm=getPackageManager();
+                StorageStatsManager sm=(StorageStatsManager)getSystemService(Context.STORAGE_STATS_SERVICE);
+                UUID uuid=StorageManager.UUID_DEFAULT;
+                Intent launchIntent = new Intent(Intent.ACTION_MAIN, null);
+                launchIntent.addCategory(Intent.CATEGORY_LAUNCHER);
+                List<android.content.pm.ResolveInfo> launchers = pm.queryIntentActivities(launchIntent, 0);
+                Set<String> seen = new HashSet<>();
+                for (android.content.pm.ResolveInfo ri : launchers) {
+                    String pkg = ri.activityInfo.packageName;
+                    if (pkg.equals(getPackageName()) || !seen.add(pkg)) continue;
+                    try {
+                        ApplicationInfo ai = pm.getApplicationInfo(pkg, 0);
+                        StorageStats st=sm.queryStatsForPackage(uuid,pkg,Process.myUserHandle());
+                        long c=st.getCacheBytes();
+                        Drawable icon;
+                        try { icon=pm.getApplicationIcon(ai); }
+                        catch(Exception ignored) { icon=getDrawable(android.R.drawable.sym_def_app_icon); }
+                        found.add(new AppCache(pm.getApplicationLabel(ai).toString(),pkg,c,icon));
+                        total+=c;
+                    } catch(Exception ignored) {}
+                }
+                Collections.sort(found,(a,b)->Long.compare(b.cache,a.cache));
             } catch(Exception ignored) {}
-        }
-        Collections.sort(apps,(a,b)->Long.compare(b.cache,a.cache));
-        totalValue.setText(fmt(total)); appCount.setText(apps.size()+" برنامه قابل‌خواندن");
-        saveToday(total); chart.setHistory(readHistory());
-        for(AppCache a:apps) addAppCard(a);
+            final long totalBytes=total;
+            runOnUiThread(() -> {
+                loading = false;
+                if (isFinishing() || isDestroyed()) return;
+                apps.clear(); apps.addAll(found); appList.removeAllViews();
+                totalValue.setText(fmt(totalBytes));
+                appCount.setText(apps.size()+" برنامه قابل‌مدیریت");
+                hint.setText("فهرست برنامه‌های دارای آیکون اجرا · پردازش در پس‌زمینه");
+                saveToday(totalBytes); chart.setHistory(readHistory());
+                for(AppCache a:apps) addAppCard(a);
+            });
+        });
     }
 
     private void addAppCard(AppCache a) {
         LinearLayout card=new LinearLayout(this); card.setGravity(Gravity.CENTER_VERTICAL); card.setOrientation(LinearLayout.HORIZONTAL);
         card.setPadding(dp(13),dp(12),dp(13),dp(12)); card.setBackground(glass(0xEFFFFFFF,0xDDF3F5FB,0xBFFFFFFF)); card.setElevation(dp(2));
         LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,-2); cp.setMargins(0,0,0,dp(9)); appList.addView(card,cp);
+        ImageView icon=new ImageView(this); icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        icon.setImageDrawable(a.icon != null ? a.icon : getDrawable(android.R.drawable.sym_def_app_icon));
+        icon.setBackground(glass(0xFFE8ECFF,0xFFDCEBFA,0x99FFFFFF)); icon.setPadding(dp(3),dp(3),dp(3),dp(3));
+        LinearLayout.LayoutParams ip=new LinearLayout.LayoutParams(dp(44),dp(44)); card.addView(icon,ip);
         LinearLayout texts=new LinearLayout(this); texts.setOrientation(LinearLayout.VERTICAL); texts.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout.LayoutParams txp=new LinearLayout.LayoutParams(0,-2,1); txp.setMargins(dp(10),0,0,0); card.addView(texts,txp);
         TextView name=label(a.label,14,0xFF28334A,true); name.setMaxLines(1); name.setEllipsize(android.text.TextUtils.TruncateAt.END); texts.addView(name);
         TextView info=label(fmt(a.cache)+" کش",12,0xFF758098,false); info.setPadding(0,dp(3),0,0); texts.addView(info);
-        ImageView icon=new ImageView(this); icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        try { icon.setImageDrawable(getPackageManager().getApplicationIcon(a.pkg)); }
-        catch(Exception ignored) { icon.setImageResource(android.R.drawable.sym_def_app_icon); }
-        icon.setBackground(glass(0xFFE8ECFF,0xFFDCEBFA,0x99FFFFFF)); icon.setPadding(dp(3),dp(3),dp(3),dp(3));
-        LinearLayout.LayoutParams ip=new LinearLayout.LayoutParams(dp(44),dp(44)); card.addView(icon,ip);
         Runnable manage=()->{
             try { startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+a.pkg))); }
             catch(Exception e){ Toast.makeText(this,"بازکردن تنظیمات ممکن نیست",Toast.LENGTH_SHORT).show(); }
