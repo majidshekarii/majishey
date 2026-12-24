@@ -1,48 +1,69 @@
-name: Build Android APK
+name: Build CachePilot APK
 
 on:
   workflow_dispatch:
   push:
-    branches: [ main, master ]
+    branches:
+      - master
+
+permissions:
+  contents: read
 
 jobs:
   build:
+    name: Build signed Android APK
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout source
+      - name: Checkout
         uses: actions/checkout@v4
-      - name: Set up Java
+
+      - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
-        with:
-          packages: 'platform-tools'
-      - name: Install Android SDK packages
-        run: sdkmanager --install 'platforms;android-35' 'build-tools;35.0.0'
+
+      - name: Install Android SDK
+        run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Decode signing key
+
+      - name: Prepare signing key
         env:
           KEYSTORE_BASE64: ${{ secrets.CACHEPILOT_KEYSTORE_BASE64 }}
         run: |
-          test -n "$KEYSTORE_BASE64"
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::Repository secret CACHEPILOT_KEYSTORE_BASE64 is missing."
+            exit 1
+          fi
           echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/cachepilot-signing-key.jks"
+          test -s "$RUNNER_TEMP/cachepilot-signing-key.jks"
           echo "CACHEPILOT_KEYSTORE_FILE=$RUNNER_TEMP/cachepilot-signing-key.jks" >> "$GITHUB_ENV"
-      - name: Build signed release APK
+
+      - name: Build signed release
         env:
           CACHEPILOT_STORE_PASSWORD: ${{ secrets.CACHEPILOT_STORE_PASSWORD }}
           CACHEPILOT_KEY_ALIAS: ${{ secrets.CACHEPILOT_KEY_ALIAS }}
           CACHEPILOT_KEY_PASSWORD: ${{ secrets.CACHEPILOT_KEY_PASSWORD }}
-        run: gradle --no-daemon assembleRelease
-      - name: Verify APK signature
-        run: "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs app/build/outputs/apk/release/app-release.apk
-      - name: Upload signed APK
+        run: |
+          test -n "$CACHEPILOT_STORE_PASSWORD"
+          test -n "$CACHEPILOT_KEY_ALIAS"
+          test -n "$CACHEPILOT_KEY_PASSWORD"
+          gradle --no-daemon clean assembleRelease
+
+      - name: Verify V1, V2 and V3 signatures
+        run: |
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs app/build/outputs/apk/release/app-release.apk
+
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: CachePilot-release-signed
+          name: CachePilot-1.4-signed
           path: app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
