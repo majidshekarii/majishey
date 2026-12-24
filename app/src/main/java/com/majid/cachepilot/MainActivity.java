@@ -293,7 +293,9 @@ public class MainActivity extends Activity {
         addSettingsHeading(box,"دسترسی‌ها");
         LinearLayout accessCard=settingsCard(box);
         addSettingsIconRow(accessCard,"◉","دسترسی آمار مصرف",null);
-        Switch access=new Switch(this); access.setChecked(hasUsageAccess());\n        access.setThumbTintList(android.content.res.ColorStateList.valueOf(isDark()?0xFFF0F0F0:0xFF111111));\n        access.setTrackTintList(android.content.res.ColorStateList.valueOf(isDark()?0xFF68686F:0xFFBDBDC2));
+        Switch access=new Switch(this); access.setChecked(hasUsageAccess());
+        access.setThumbTintList(android.content.res.ColorStateList.valueOf(isDark()?0xFFF0F0F0:0xFF111111));
+        access.setTrackTintList(android.content.res.ColorStateList.valueOf(isDark()?0xFF68686F:0xFFBDBDC2));
         access.setOnClickListener(v->{try{startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS));}catch(Exception ignored){} Toast.makeText(this,tr("برای تغییر وضعیت، صفحه دسترسی آمار مصرف باز می‌شود. خاموش‌کردن دسترسی باید از همان صفحه انجام شود."),Toast.LENGTH_LONG).show();});
         addTrailingControl(accessCard,access);
 
