@@ -83,6 +83,7 @@ public class MainActivity extends Activity {
         d.setCornerRadius(dp(26)); d.setStroke(dp(1), stroke); return d;
     }
     private TextView action(String title, int bg, int fg, Runnable click) {
+        if(isDark()){ bg=0xFF303A4B; fg=0xFFEAF0FF; }
         TextView v=label(title,13,fg,true); v.setGravity(Gravity.CENTER); v.setPadding(dp(14),dp(11),dp(14),dp(11));
         v.setBackground(glass(bg,bg,0x55FFFFFF)); v.setClickable(true); v.setOnClickListener(w->click.run()); return v;
     }
@@ -97,7 +98,7 @@ public class MainActivity extends Activity {
         content.setPadding(dp(20),dp(36),dp(20),dp(30)); content.setLayoutDirection(isFa()?View.LAYOUT_DIRECTION_RTL:View.LAYOUT_DIRECTION_LTR);
         scroll.addView(content); backdrop.addView(scroll); setContentView(backdrop);
 
-        LinearLayout header=new LinearLayout(this); header.setGravity(Gravity.CENTER_VERTICAL); header.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout header=new LinearLayout(this); header.setGravity(Gravity.CENTER_VERTICAL); header.setOrientation(LinearLayout.HORIZONTAL); header.setLayoutDirection(isFa()?View.LAYOUT_DIRECTION_RTL:View.LAYOUT_DIRECTION_LTR);
         LinearLayout heading=new LinearLayout(this); heading.setOrientation(LinearLayout.VERTICAL); heading.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1));
         heading.addView(label("CachePilot",30,0xFF20263A,true));
         heading.addView(label("مدیریت هوشمند حافظهٔ کش",13,isDark()?0xFFBCC5D8:0xFF69748C,false));
@@ -205,11 +206,11 @@ public class MainActivity extends Activity {
 
     private void addAppCard(AppCache a) {
         LinearLayout card=new LinearLayout(this); card.setGravity(Gravity.CENTER_VERTICAL); card.setOrientation(LinearLayout.HORIZONTAL);
-        card.setPadding(dp(13),dp(12),dp(13),dp(12)); card.setBackground(isDark()?glass(0xFF202631,0xFF1D232D,0xFF303A49):glass(0xFFFFFFFF,0xFFFDFDFF,0xFFE8EAF0)); card.setElevation(dp(1));
+        card.setPadding(dp(13),dp(12),dp(13),dp(12)); card.setBackground(isDark()?glass(0xFF252C38,0xFF202630,0xFF394456):glass(0xFFFFFFFF,0xFFFDFDFF,0xFFE8EAF0)); card.setElevation(dp(1));
         LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,-2); cp.setMargins(0,0,0,dp(9)); appList.addView(card,cp); card.setAlpha(0f); card.setTranslationY(dp(14)); card.animate().alpha(1f).translationY(0f).setDuration(280).setStartDelay(Math.min(appList.getChildCount()*28,420)).start();
         ImageView icon=new ImageView(this); icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
         icon.setImageDrawable(a.icon != null ? a.icon : getDrawable(android.R.drawable.sym_def_app_icon));
-        icon.setBackground(glass(0xFFE8ECFF,0xFFDCEBFA,0x99FFFFFF)); icon.setPadding(dp(3),dp(3),dp(3),dp(3));
+        icon.setBackground(isDark()?glass(0xFF303D59,0xFF29354B,0xFF465A7C):glass(0xFFE8ECFF,0xFFDCEBFA,0x99FFFFFF)); icon.setPadding(dp(3),dp(3),dp(3),dp(3));
         LinearLayout.LayoutParams ip=new LinearLayout.LayoutParams(dp(44),dp(44)); card.addView(icon,ip);
         LinearLayout texts=new LinearLayout(this); texts.setOrientation(LinearLayout.VERTICAL); texts.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout.LayoutParams txp=new LinearLayout.LayoutParams(0,-2,1); txp.setMargins(dp(10),0,0,0); card.addView(texts,txp);
@@ -223,7 +224,7 @@ public class MainActivity extends Activity {
         card.setForeground(new android.graphics.drawable.RippleDrawable(
                 android.content.res.ColorStateList.valueOf(0x22705CE8), null, null));
         card.setOnClickListener(v->manage.run());
-        TextView open=action("پاکسازی",0xFFE8EDFC,0xFF4058B2,manage);
+        TextView open=action("پاکسازی",isDark()?0xFF303A4B:0xFFE8EDFC,isDark()?0xFFEAF0FF:0xFF4058B2,manage);
         LinearLayout.LayoutParams op=new LinearLayout.LayoutParams(-2,-2); op.setMargins(dp(8),0,0,0); card.addView(open,op);
     }
 
@@ -234,81 +235,89 @@ public class MainActivity extends Activity {
         drawerOpen=true;
         final boolean fromRight=drawerOnRight();
         drawerLayer=new FrameLayout(this);
-        drawerLayer.setBackgroundColor(0x66000000);
-        drawerLayer.setAlpha(0f);
-        drawerLayer.setOnClickListener(v->closeDrawer());
-        int width=(int)(getResources().getDisplayMetrics().widthPixels*.88f);
+        drawerLayer.setBackgroundColor(isDark()?0xFF101218:0xFFF2F3F7);
         drawerPanel=new FrameLayout(this);
-        drawerPanel.setBackgroundColor(isDark()?0xFF171B24:0xFFF5F6FA);
-        drawerPanel.setElevation(dp(20));
+        drawerPanel.setBackgroundColor(isDark()?0xFF101218:0xFFF2F3F7);
+        drawerPanel.setElevation(dp(18));
         ScrollView scroll=new ScrollView(this); scroll.setFillViewport(true); scroll.setClipToPadding(false);
-        LinearLayout box=new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(dp(24),dp(52),dp(24),dp(34));
-        box.setLayoutDirection(isFa()?View.LAYOUT_DIRECTION_RTL:View.LAYOUT_DIRECTION_LTR);
-        scroll.addView(box); drawerPanel.addView(scroll);
-        LinearLayout titleRow=new LinearLayout(this); titleRow.setGravity(Gravity.CENTER_VERTICAL);
-        TextView title=label("تنظیمات",30,0xFF20263A,true);
-        titleRow.addView(title,new LinearLayout.LayoutParams(0,-2,1));
-        TextView close=label("×",30,0xFF68758F,true); close.setGravity(Gravity.CENTER);
-        close.setOnClickListener(v->closeDrawer()); titleRow.addView(close,new LinearLayout.LayoutParams(dp(44),dp(44)));
-        box.addView(titleRow);
-        TextView sub=label("مدیریت و شخصی‌سازی برنامه",13,0xFF8992A6,false);
-        LinearLayout.LayoutParams subp=new LinearLayout.LayoutParams(-1,-2); subp.topMargin=dp(3); subp.bottomMargin=dp(26); box.addView(sub,subp);
+        scroll.setVerticalScrollBarEnabled(false);
+        LinearLayout page=new LinearLayout(this); page.setOrientation(LinearLayout.VERTICAL);
+        page.setPadding(dp(20),dp(104),dp(20),dp(34));
+        page.setLayoutDirection(isFa()?View.LAYOUT_DIRECTION_RTL:View.LAYOUT_DIRECTION_LTR);
+        scroll.addView(page); drawerPanel.addView(scroll);
 
-        addSettingsHeading(box,"دسترسی‌ها");
-        LinearLayout accessCard=settingsCard(box);
-        addSettingsIconRow(accessCard,"◉","دسترسی آمار مصرف",null);
+        TextView title=label("تنظیمات",34,0xFF08090C,true);
+        title.setGravity((isFa()?Gravity.RIGHT:Gravity.LEFT)|Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams titleP=new LinearLayout.LayoutParams(-1,dp(72));
+        titleP.setMargins(dp(10),0,dp(10),dp(110)); page.addView(title,titleP);
+
+        LinearLayout account=oneUiCard(page);
+        account.setGravity(Gravity.CENTER_VERTICAL); account.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout accountText=new LinearLayout(this); accountText.setOrientation(LinearLayout.VERTICAL);
+        TextView brand=label("CachePilot",19,isDark()?0xFFF5F6FA:0xFF08090C,true);
+        TextView subtitle=label("مدیریت هوشمند حافظهٔ کش",13,isDark()?0xFF9CA5B5:0xFF85868D,false);
+        accountText.addView(brand); LinearLayout.LayoutParams subp=new LinearLayout.LayoutParams(-1,-2); subp.topMargin=dp(7); accountText.addView(subtitle,subp);
+        account.addView(accountText,new LinearLayout.LayoutParams(0,-2,1));
+        ImageView appIcon=new ImageView(this); appIcon.setImageResource(R.drawable.cachepilot_logo); appIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        LinearLayout.LayoutParams aip=new LinearLayout.LayoutParams(dp(66),dp(66)); account.addView(appIcon,aip);
+        LinearLayout.LayoutParams acp=new LinearLayout.LayoutParams(-1,dp(90)); acp.bottomMargin=dp(22); page.addView(account,acp);
+
+        LinearLayout permissionCard=oneUiCard(page);
+        addOneUiRow(permissionCard,"●","دسترسی آمار مصرف",0xFF4387F5,null);
         Switch access=new Switch(this); access.setChecked(hasUsageAccess());
-        access.setOnClickListener(v->{try{startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS));}catch(Exception ignored){} Toast.makeText(this,tr("برای تغییر وضعیت، صفحه دسترسی آمار مصرف باز می‌شود. خاموش‌کردن دسترسی باید از همان صفحه انجام شود."),Toast.LENGTH_LONG).show();});
-        addTrailingControl(accessCard,access);
+        access.setOnCheckedChangeListener((button,checked)->{
+            try{startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS));}
+            catch(Exception ignored){}
+            Toast.makeText(this,tr("برای تغییر وضعیت، صفحه دسترسی آمار مصرف باز می‌شود. خاموش‌کردن دسترسی باید از همان صفحه انجام شود."),Toast.LENGTH_LONG).show();
+        });
+        addControlToLastRow(permissionCard,access);
+        LinearLayout.LayoutParams p1=new LinearLayout.LayoutParams(-1,-2); p1.bottomMargin=dp(20); page.addView(permissionCard,p1);
 
-        addSettingsHeading(box,"قالب برنامه");
-        LinearLayout themeCard=settingsCard(box);
-        addSettingsIconRow(themeCard,"◐","حالت نمایش",null);
+        LinearLayout appearanceCard=oneUiCard(page);
+        addOneUiRow(appearanceCard,"◐","قالب برنامه",0xFF7956E8,null);
         RadioGroup themes=new RadioGroup(this); themes.setOrientation(RadioGroup.VERTICAL);
         addChoice(themes,"مطابق دستگاه","system"); addChoice(themes,"روشن","light"); addChoice(themes,"تیره","dark");
-        themeCard.addView(themes);
-        addSettingsHeading(box,"زبان برنامه");
-        LinearLayout langCard=settingsCard(box);
-        addSettingsIconRow(langCard,"文","زبان نمایش",null);
+        appearanceCard.addView(themes);
+        LinearLayout.LayoutParams p2=new LinearLayout.LayoutParams(-1,-2); p2.bottomMargin=dp(20); page.addView(appearanceCard,p2);
+
+        LinearLayout languageCard=oneUiCard(page);
+        addOneUiRow(languageCard,"文","زبان برنامه",0xFF2688D8,null);
         RadioGroup langs=new RadioGroup(this); langs.setOrientation(RadioGroup.VERTICAL);
         addChoice(langs,"English","en"); addChoice(langs,"فارسی","fa");
-        langCard.addView(langs);
-        FrameLayout.LayoutParams panelParams=new FrameLayout.LayoutParams(width,-1,fromRight?Gravity.RIGHT:Gravity.LEFT);
+        languageCard.addView(langs);
+        page.addView(languageCard);
+
+        FrameLayout.LayoutParams panelParams=new FrameLayout.LayoutParams(-1,-1,fromRight?Gravity.RIGHT:Gravity.LEFT);
         drawerLayer.addView(drawerPanel,panelParams);
         rootLayout.addView(drawerLayer,new FrameLayout.LayoutParams(-1,-1));
-        drawerPanel.setTranslationX(fromRight?width:-width);
-        drawerLayer.animate().alpha(1f).setDuration(180).start();
-        drawerPanel.animate().translationX(0).setDuration(320).setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
+        drawerPanel.setTranslationX(fromRight?getResources().getDisplayMetrics().widthPixels:-getResources().getDisplayMetrics().widthPixels);
+        drawerPanel.animate().translationX(0).setDuration(300).setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
+
         for(int i=0;i<themes.getChildCount();i++){RadioButton r=(RadioButton)themes.getChildAt(i);r.setChecked(r.getTag().equals(prefs().getString("theme","system")));r.setOnClickListener(v->{prefs().edit().putString("theme",(String)r.getTag()).apply();closeDrawer();new android.os.Handler().postDelayed(this::recreate,220);});}
         for(int i=0;i<langs.getChildCount();i++){RadioButton r=(RadioButton)langs.getChildAt(i);r.setChecked(r.getTag().equals(prefs().getString("language","en")));r.setOnClickListener(v->{prefs().edit().putString("language",(String)r.getTag()).apply();closeDrawer();new android.os.Handler().postDelayed(this::recreate,220);});}
     }
 
-    private void addSettingsHeading(LinearLayout parent,String text) {
-        TextView heading=label(text,14,0xFF758098,true);
-        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2); p.topMargin=dp(23); p.bottomMargin=dp(9); parent.addView(heading,p);
-    }
-
-    private LinearLayout settingsCard(LinearLayout parent) {
+    private LinearLayout oneUiCard(LinearLayout parent) {
         LinearLayout card=new LinearLayout(this); card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dp(16),dp(12),dp(16),dp(12));
-        card.setBackground(glass(isDark()?0xFF222833:0xFFFFFFFF,isDark()?0xFF202630:0xFFFFFFFF,isDark()?0xFF303A49:0xFFE7EAF1));
+        card.setPadding(dp(18),dp(8),dp(18),dp(8));
+        card.setBackground(glass(isDark()?0xFF202127:0xFFFEFDFF,isDark()?0xFF202127:0xFFFEFDFF,isDark()?0xFF30333C:0x00FFFFFF));
         LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2); parent.addView(card,p); return card;
     }
 
-    private void addSettingsIconRow(LinearLayout parent,String symbol,String title,View trailing) {
+    private void addOneUiRow(LinearLayout parent,String symbol,String title,int iconColor,View trailing) {
         LinearLayout row=new LinearLayout(this); row.setGravity(Gravity.CENTER_VERTICAL);
-        TextView icon=label(symbol,19,0xFF5475D8,true); icon.setGravity(Gravity.CENTER);
-        icon.setBackground(glass(isDark()?0xFF303D59:0xFFEAF0FF,isDark()?0xFF303D59:0xFFEAF0FF,isDark()?0xFF435477:0xFFE0E7F7));
-        LinearLayout.LayoutParams ip=new LinearLayout.LayoutParams(dp(42),dp(42)); row.addView(icon,ip);
-        TextView name=label(title,15,0xFF29334B,true);
-        LinearLayout.LayoutParams np=new LinearLayout.LayoutParams(0,-2,1); np.setMargins(dp(13),0,dp(8),0); row.addView(name,np);
+        row.setMinimumHeight(dp(68));
+        TextView icon=label(symbol,19,Color.WHITE,true); icon.setGravity(Gravity.CENTER);
+        GradientDrawable circle=new GradientDrawable(); circle.setShape(GradientDrawable.OVAL); circle.setColor(iconColor); icon.setBackground(circle);
+        row.addView(icon,new LinearLayout.LayoutParams(dp(34),dp(34)));
+        TextView name=label(title,17,isDark()?0xFFF1F2F6:0xFF08090C,false);
+        LinearLayout.LayoutParams np=new LinearLayout.LayoutParams(0,-2,1); np.setMargins(dp(14),0,dp(8),0); row.addView(name,np);
         if(trailing!=null) row.addView(trailing);
         parent.addView(row);
     }
 
-    private void addTrailingControl(LinearLayout parent,View control) {
-        View row=parent.getChildAt(0);
+    private void addControlToLastRow(LinearLayout parent,View control) {
+        View row=parent.getChildAt(parent.getChildCount()-1);
         if(row instanceof LinearLayout) ((LinearLayout)row).addView(control);
     }
 
@@ -332,7 +341,7 @@ public class MainActivity extends Activity {
         return super.dispatchTouchEvent(event);
     }
 
-    private void addChoice(RadioGroup group,String title,String value){ RadioButton r=new RadioButton(this); r.setText(tr(title)); r.setTextSize(14); r.setTextColor(isDark()?0xFFE7ECF5:0xFF39445B); r.setPadding(dp(8),dp(7),dp(8),dp(7)); r.setTag(value); group.addView(r); }
+    private void addChoice(RadioGroup group,String title,String value){ RadioButton r=new RadioButton(this); r.setText(tr(title)); r.setTextSize(15); r.setTextColor(isDark()?0xFFE9ECF3:0xFF17191F); r.setButtonTintList(android.content.res.ColorStateList.valueOf(isDark()?0xFF9DB5FF:0xFF477BE8)); r.setPadding(dp(10),dp(8),dp(10),dp(8)); r.setTag(value); group.addView(r); }
 
     private SharedPreferences prefs(){return getSharedPreferences(PREFS,MODE_PRIVATE);}
     private void saveToday(long total) {
