@@ -65,7 +65,7 @@ public class MainActivity extends Activity {
         try { vazir = Typeface.createFromAsset(getAssets(), "fonts/Vazirmatn-Regular.ttf"); }
         catch (Exception ignored) { vazir = Typeface.create("sans-serif", Typeface.NORMAL); }
         int bar=isDark()?0xFF101218:0xFFF4F5F9; getWindow().setStatusBarColor(bar); getWindow().setNavigationBarColor(bar);
-        getWindow().getDecorView().setSystemUiVisibility(isDark()?0:View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+        getWindow().getDecorView().setSystemUiVisibility(isDark()?0:(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR));
         buildUi();
     }
 
@@ -112,13 +112,13 @@ public class MainActivity extends Activity {
         totalValue=label("در حال محاسبه…",30,0xFF26314B,true); totalValue.setPadding(0,dp(3),0,0); hero.addView(totalValue);
         LinearLayout stats=new LinearLayout(this); stats.setOrientation(LinearLayout.HORIZONTAL); stats.setGravity(Gravity.CENTER_VERTICAL);
         appCount=label("— برنامه شناسایی‌شده",12,0xFF63718A,false); stats.addView(appCount,new LinearLayout.LayoutParams(0,-2,1));
-        TextView live=label("● زنده",11,0xFF168B78,true); live.setGravity(Gravity.CENTER); live.setPadding(dp(10),dp(5),dp(10),dp(5)); live.setBackground(glass(0x2228B99B,0x2228B99B,0x5528B99B)); stats.addView(live);
+        TextView live=label("● زنده",11,0xFF168B78,true); live.setGravity(Gravity.CENTER); live.setPadding(dp(10),dp(5),dp(10),dp(5)); live.setBackground(glass(isDark()?0xFF203D39:0xFFE5F5F0,isDark()?0xFF203D39:0xFFE5F5F0,isDark()?0xFF315C54:0xFFBCE3D7)); stats.addView(live);
         LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,-2); sp.topMargin=dp(12); hero.addView(stats,sp);
 
         LinearLayout chartCard=verticalCard(); LinearLayout.LayoutParams chp=new LinearLayout.LayoutParams(-1,-2); chp.setMargins(0,0,0,dp(14)); content.addView(chartCard,chp);
         LinearLayout chartHead=new LinearLayout(this); chartHead.setGravity(Gravity.CENTER_VERTICAL);
         TextView chartTitle=label("روند ۳۰ روز اخیر",16,0xFF29334B,true); chartHead.addView(chartTitle,new LinearLayout.LayoutParams(0,-2,1));
-        TextView daily=label("ثبت روزانه",11,0xFF6D7890,false); daily.setGravity(Gravity.CENTER); daily.setPadding(dp(9),dp(4),dp(9),dp(4)); daily.setBackground(glass(0xFFF0F2FA,0xFFF0F2FA,0x66FFFFFF)); chartHead.addView(daily);
+        TextView daily=label("ثبت روزانه",11,0xFF6D7890,false); daily.setGravity(Gravity.CENTER); daily.setPadding(dp(9),dp(4),dp(9),dp(4)); daily.setTextColor(isDark()?0xFFE0E7F5:0xFF6D7890); daily.setBackground(isDark()?glass(0xFF303A4B,0xFF303A4B,0xFF46536A):glass(0xFFF0F2FA,0xFFF0F2FA,0x66FFFFFF)); chartHead.addView(daily);
         chartCard.addView(chartHead);
         chartCard.addView(label("مجموع کش برنامه‌ها در هر روز · از زمان فعال‌سازی",11,0xFF8992A6,false));
         chart=new CacheChart(this); LinearLayout.LayoutParams chartLp=new LinearLayout.LayoutParams(-1,dp(154)); chartLp.topMargin=dp(12); chartCard.addView(chart,chartLp);
