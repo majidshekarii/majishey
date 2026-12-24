@@ -321,6 +321,8 @@ public class MainActivity extends Activity {
         if(row instanceof LinearLayout) ((LinearLayout)row).addView(control);
     }
 
+    @Override public void onBackPressed() { if(drawerOpen) closeDrawer(); else super.onBackPressed(); }
+
     private void closeDrawer() {
         if(!drawerOpen || drawerLayer==null) return;
         drawerOpen=false; final FrameLayout layer=drawerLayer; final FrameLayout panel=drawerPanel;
