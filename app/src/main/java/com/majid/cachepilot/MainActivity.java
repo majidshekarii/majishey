@@ -47,7 +47,7 @@ public class MainActivity extends Activity {
     private static final int REQ_CLEAR_CACHE = 701;
     private boolean isFa() { return prefs().getString("language", "en").equals("fa"); }
     private boolean isDark() { String v=prefs().getString("theme","system"); return v.equals("dark") || (v.equals("system") && (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)==Configuration.UI_MODE_NIGHT_YES); }
-    private boolean drawerOnRight() { return !isFa(); }
+    private boolean drawerOnRight() { return isFa(); }
     private String tr(String s) {
         if (isFa()) return s;
         String[][] m={{"مدیریت هوشمند حافظهٔ کش","Smart cache manager"},{"مجموع حافظهٔ کش","Total cache size"},{"در حال محاسبه…","Calculating…"},{"برنامه‌های نصب‌شده","Installed apps"},{"تازه‌سازی","Refresh"},{"فعال‌سازی دسترسی آمار مصرف","Enable Usage Access"},{"برای نمایش آمار، دسترسی Usage access را فعال کن.","Enable Usage Access to view statistics."},{"روند ۳۰ روز اخیر","Last 30 days"},{"ثبت روزانه","Daily log"},{"مجموع کش برنامه‌ها در هر روز · از زمان فعال‌سازی","Daily app cache total · since activation"},{"سوابق از این روز به بعد، با بازکردن برنامه ذخیره می‌شوند.","History is saved each time you open the app."},{"مدیریت","Clean"},{"پاکسازی","Clean"},{" کش"," cache"},{"برنامه قابل‌مدیریت","manageable apps"},{"نیازمند دسترسی","Permission required"},{"برای نمایش آمار، دسترسی لازم است","Usage access is required"},{"۳۰ روز قبل","30 days ago"},{"امروز","Today"},{"زنده","LIVE"},{"پاک‌سازی همه کش‌ها","Clear all app caches"},{"تنظیمات","Settings"},{"دسترسی‌ها","Permissions"},{"قالب برنامه","App theme"},{"زبان برنامه","App language"},{"روشن","Light"},{"تیره","Dark"},{"مطابق دستگاه","System default"},{"فارسی","Persian"},{"انگلیسی","English"},{"برای تغییر وضعیت، صفحه دسترسی آمار مصرف باز می‌شود. خاموش‌کردن دسترسی باید از همان صفحه انجام شود.","Usage Access settings will open. Revoke access there to turn it off."},{"برای پاک‌سازی کش برنامه‌ها، پنجره مدیریت حافظه اندروید باز می‌شود. نتیجه به نسخه اندروید و مجوزهای سیستم بستگی دارد.","Android storage management will open. Available cache cleanup depends on Android and system permissions."},{"امکان بازکردن مدیریت حافظه وجود ندارد.","Could not open storage management."},{"دسترسی آمار مصرف","Usage access"},{"دسترسی‌ها","Permissions"},{"قالب برنامه","App theme"},{"زبان برنامه","App language"},{"تنظیمات","Settings"},{"وضعیت حافظه","Storage status"},{"گزارش مصرف","Usage report"},{"سوابق از زمان فعال‌سازی دسترسی ذخیره می‌شوند.","History is saved after enabling Usage Access."}};
@@ -102,29 +102,17 @@ public class MainActivity extends Activity {
 
         LinearLayout top=new LinearLayout(this); top.setGravity(Gravity.CENTER_VERTICAL);
         top.setLayoutDirection(isFa()?View.LAYOUT_DIRECTION_RTL:View.LAYOUT_DIRECTION_LTR);
-        TextView menu=label("☰",25,primary,true); menu.setGravity(Gravity.CENTER);
-        menu.setBackgroundColor(Color.TRANSPARENT); menu.setOnClickListener(v->openDrawer());
-        top.addView(menu,new LinearLayout.LayoutParams(dp(48),dp(48)));
-        TextView refresh=label("↻",25,primary,true); refresh.setGravity(Gravity.CENTER);
-        refresh.setBackgroundColor(Color.TRANSPARENT); refresh.setOnClickListener(v->{ObjectAnimator.ofFloat(refresh,"rotation",0f,360f).setDuration(550).start();loadApps();});
-        LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(dp(48),dp(48)); rp.setMargins(dp(6),0,0,0); top.addView(refresh,rp);
+        TextView menu=label("≡",30,primary,true); menu.setGravity(Gravity.CENTER);
+        menu.setBackgroundColor(Color.TRANSPARENT); menu.setPadding(0,0,0,dp(3));
+        menu.setOnClickListener(v->openDrawer());
+        top.addView(menu,new LinearLayout.LayoutParams(dp(42),dp(48)));
+        TextView pageTitle=label("CachePilot",27,primary,true);
+        pageTitle.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams titleP=new LinearLayout.LayoutParams(-2,-2);
+        if(isFa()) titleP.rightMargin=dp(3); else titleP.leftMargin=dp(3);
+        top.addView(pageTitle,titleP);
         content.addView(top);
-
-        TextView pageTitle=label("CachePilot",34,primary,true);
-        pageTitle.setTextSize(34); pageTitle.setPadding(dp(4),dp(8),dp(4),dp(18));
-        LinearLayout.LayoutParams titleP=new LinearLayout.LayoutParams(-1,-2); titleP.bottomMargin=dp(18); content.addView(pageTitle,titleP);
-
-        LinearLayout identity=oneUiGroup();
-        LinearLayout identityRow=new LinearLayout(this); identityRow.setGravity(Gravity.CENTER_VERTICAL);
-        identityRow.setPadding(dp(18),dp(15),dp(18),dp(15));
-        LinearLayout identityText=new LinearLayout(this); identityText.setOrientation(LinearLayout.VERTICAL);
-        identityText.addView(label("CachePilot",19,primary,true));
-        TextView desc=label("مدیریت هوشمند حافظهٔ کش",13,secondary,false);
-        LinearLayout.LayoutParams descP=new LinearLayout.LayoutParams(-1,-2); descP.topMargin=dp(5); identityText.addView(desc,descP);
-        identityRow.addView(identityText,new LinearLayout.LayoutParams(0,-2,1));
-        ImageView logo=new ImageView(this); logo.setImageResource(R.drawable.cachepilot_logo); logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        identityRow.addView(logo,new LinearLayout.LayoutParams(dp(62),dp(62)));
-        identity.addView(identityRow); LinearLayout.LayoutParams idP=new LinearLayout.LayoutParams(-1,-2); idP.bottomMargin=dp(20); content.addView(identity,idP);
+        View topSpace=new View(this); content.addView(topSpace,new LinearLayout.LayoutParams(1,dp(24)));
 
         addSectionTitle("وضعیت حافظه");
         LinearLayout summary=oneUiGroup();
@@ -286,11 +274,11 @@ public class MainActivity extends Activity {
         drawerLayer.setOnClickListener(v->closeDrawer());
         int width=(int)(getResources().getDisplayMetrics().widthPixels*.88f);
         drawerPanel=new FrameLayout(this);
-        drawerPanel.setBackgroundColor(isDark()?0xFF171B24:0xFFF5F6FA);
+        drawerPanel.setBackgroundColor(isDark()?0xFF101116:0xFFF2F2F5);
         drawerPanel.setElevation(dp(20));
         ScrollView scroll=new ScrollView(this); scroll.setFillViewport(true); scroll.setClipToPadding(false);
         LinearLayout box=new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(dp(24),dp(52),dp(24),dp(34));
+        box.setPadding(dp(24),dp(38),dp(24),dp(34));
         box.setLayoutDirection(isFa()?View.LAYOUT_DIRECTION_RTL:View.LAYOUT_DIRECTION_LTR);
         scroll.addView(box); drawerPanel.addView(scroll);
         LinearLayout titleRow=new LinearLayout(this); titleRow.setGravity(Gravity.CENTER_VERTICAL);
