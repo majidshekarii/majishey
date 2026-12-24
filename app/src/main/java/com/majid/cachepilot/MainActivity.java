@@ -407,16 +407,16 @@ public class MainActivity extends Activity {
         @Override protected void onDraw(Canvas canvas){
             super.onDraw(canvas); float w=getWidth(),h=getHeight(),left=dp(8),right=w-dp(8),top=dp(10),bottom=h-dp(25);
             long max=0; for(long v:data)if(v>max)max=v; if(max<=0)max=1;
-            p.setColor(0x22717FA4);p.setStrokeWidth(dp(1));
+            p.setColor(isDark()?0x446F788A:0x22717FA4);p.setStrokeWidth(dp(1));
             for(int i=0;i<3;i++){float y=top+(bottom-top)*i/2f;canvas.drawLine(left,y,right,y,p);}
             float gap=dp(3),barW=(right-left-gap*29)/30f;
             for(int i=0;i<30;i++){
                 float x=left+i*(barW+gap); long val=data[i]; float bh=val<0?dp(2):Math.max(dp(3),(bottom-top)*(float)val/(float)max);
-                p.setShader(null); p.setColor(val<0?0x337F8BA6:0xFF7589E8);
-                if(val>=0) p.setShader(new LinearGradient(x,bottom-bh,x,bottom,new int[]{0xFF68C9B6,0xFF7385E8},null,Shader.TileMode.CLAMP));
+                p.setShader(null); p.setColor(val<0?(isDark()?0x556F788A:0x337F8BA6):(isDark()?0xFF91A9FF:0xFF7589E8));
+                if(val>=0) p.setShader(new LinearGradient(x,bottom-bh,x,bottom,isDark()?new int[]{0xFF80D7C2,0xFF91A9FF}:new int[]{0xFF68C9B6,0xFF7385E8},null,Shader.TileMode.CLAMP));
                 canvas.drawRoundRect(x,bottom-bh,x+barW,bottom,barW/2,barW/2,p); p.setShader(null);
             }
-            p.setTypeface(typeface);p.setTextSize(dp(9));p.setColor(0xFF8992A6);p.setTextAlign(Paint.Align.LEFT);
+            p.setTypeface(typeface);p.setTextSize(dp(9));p.setColor(isDark()?0xFFB2B5BE:0xFF8992A6);p.setTextAlign(Paint.Align.LEFT);
             canvas.drawText(isFa()?"۳۰ روز قبل":"30 days ago",left,bottom+dp(18),p);p.setTextAlign(Paint.Align.CENTER);
             canvas.drawText("15",w/2,bottom+dp(18),p);p.setTextAlign(Paint.Align.RIGHT);
             canvas.drawText(isFa()?"امروز":"Today",right,bottom+dp(18),p);
