@@ -24,6 +24,7 @@ import android.os.storage.StorageManager;
 import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
+import android.view.MotionEvent;
 import android.widget.*;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -31,6 +32,9 @@ import java.util.*;
 
 public class MainActivity extends Activity {
     private LinearLayout content, appList;
+    private FrameLayout rootLayout, drawerLayer, drawerPanel;
+    private float touchStartX, touchStartY;
+    private boolean drawerOpen=false;
     private TextView totalValue, appCount, hint, grantAccess;
     private CacheChart chart;
     private Typeface vazir;
@@ -45,7 +49,7 @@ public class MainActivity extends Activity {
     private boolean isDark() { String v=prefs().getString("theme","system"); return v.equals("dark") || (v.equals("system") && (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)==Configuration.UI_MODE_NIGHT_YES); }
     private String tr(String s) {
         if (isFa()) return s;
-        String[][] m={{"مدیریت هوشمند حافظهٔ کش","Smart cache manager"},{"مجموع حافظهٔ کش","Total cache size"},{"در حال محاسبه…","Calculating…"},{"برنامه‌های نصب‌شده","Installed apps"},{"تازه‌سازی","Refresh"},{"فعال‌سازی دسترسی آمار مصرف","Enable Usage Access"},{"برای نمایش آمار، دسترسی Usage access را فعال کن.","Enable Usage Access to view statistics."},{"روند ۳۰ روز اخیر","Last 30 days"},{"ثبت روزانه","Daily log"},{"مجموع کش برنامه‌ها در هر روز · از زمان فعال‌سازی","Daily app cache total · since activation"},{"سوابق از این روز به بعد، با بازکردن برنامه ذخیره می‌شوند.","History is saved each time you open the app."},{"مدیریت","Manage"},{" کش"," cache"},{"برنامه قابل‌مدیریت","manageable apps"},{"نیازمند دسترسی","Permission required"},{"برای نمایش آمار، دسترسی لازم است","Usage access is required"},{"۳۰ روز قبل","30 days ago"},{"امروز","Today"},{"زنده","LIVE"},{"پاک‌سازی همه کش‌ها","Clear all app caches"},{"تنظیمات","Settings"},{"دسترسی‌ها","Permissions"},{"قالب برنامه","App theme"},{"زبان برنامه","App language"},{"روشن","Light"},{"تیره","Dark"},{"مطابق دستگاه","System default"},{"فارسی","Persian"},{"انگلیسی","English"},{"برای تغییر وضعیت، صفحه دسترسی آمار مصرف باز می‌شود. خاموش‌کردن دسترسی باید از همان صفحه انجام شود.","Usage Access settings will open. Revoke access there to turn it off."},{"برای پاک‌سازی کش برنامه‌ها، پنجره مدیریت حافظه اندروید باز می‌شود. نتیجه به نسخه اندروید و مجوزهای سیستم بستگی دارد.","Android storage management will open. Available cache cleanup depends on Android and system permissions."},{"امکان بازکردن مدیریت حافظه وجود ندارد.","Could not open storage management."},{"دسترسی آمار مصرف","Usage access"}};
+        String[][] m={{"مدیریت هوشمند حافظهٔ کش","Smart cache manager"},{"مجموع حافظهٔ کش","Total cache size"},{"در حال محاسبه…","Calculating…"},{"برنامه‌های نصب‌شده","Installed apps"},{"تازه‌سازی","Refresh"},{"فعال‌سازی دسترسی آمار مصرف","Enable Usage Access"},{"برای نمایش آمار، دسترسی Usage access را فعال کن.","Enable Usage Access to view statistics."},{"روند ۳۰ روز اخیر","Last 30 days"},{"ثبت روزانه","Daily log"},{"مجموع کش برنامه‌ها در هر روز · از زمان فعال‌سازی","Daily app cache total · since activation"},{"سوابق از این روز به بعد، با بازکردن برنامه ذخیره می‌شوند.","History is saved each time you open the app."},{"مدیریت","Clean"},{"پاکسازی","Clean"},{" کش"," cache"},{"برنامه قابل‌مدیریت","manageable apps"},{"نیازمند دسترسی","Permission required"},{"برای نمایش آمار، دسترسی لازم است","Usage access is required"},{"۳۰ روز قبل","30 days ago"},{"امروز","Today"},{"زنده","LIVE"},{"پاک‌سازی همه کش‌ها","Clear all app caches"},{"تنظیمات","Settings"},{"دسترسی‌ها","Permissions"},{"قالب برنامه","App theme"},{"زبان برنامه","App language"},{"روشن","Light"},{"تیره","Dark"},{"مطابق دستگاه","System default"},{"فارسی","Persian"},{"انگلیسی","English"},{"برای تغییر وضعیت، صفحه دسترسی آمار مصرف باز می‌شود. خاموش‌کردن دسترسی باید از همان صفحه انجام شود.","Usage Access settings will open. Revoke access there to turn it off."},{"برای پاک‌سازی کش برنامه‌ها، پنجره مدیریت حافظه اندروید باز می‌شود. نتیجه به نسخه اندروید و مجوزهای سیستم بستگی دارد.","Android storage management will open. Available cache cleanup depends on Android and system permissions."},{"امکان بازکردن مدیریت حافظه وجود ندارد.","Could not open storage management."},{"دسترسی آمار مصرف","Usage access"}};
         for(String[] p:m) if(s.equals(p[0])) return p[1];
         return s;
     }
@@ -83,7 +87,7 @@ public class MainActivity extends Activity {
     }
 
     private void buildUi() {
-        FrameLayout backdrop = new FrameLayout(this);
+        FrameLayout backdrop = new FrameLayout(this); rootLayout=backdrop;
         backdrop.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 isDark()?new int[]{0xFF171B27,0xFF22283A,0xFF182C31}:new int[]{0xFFEAF0FC,0xFFF4EFFB,0xFFE9F7F5}));
         MosaicView mosaic = new MosaicView(this); backdrop.addView(mosaic, new FrameLayout.LayoutParams(-1,-1));
@@ -99,7 +103,7 @@ public class MainActivity extends Activity {
         ImageView logo=new ImageView(this); logo.setImageResource(R.drawable.cachepilot_logo); logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
         logo.setBackground(glass(0xFF667EEA,0xFF62C6B8,0x88FFFFFF)); logo.setPadding(dp(2),dp(2),dp(2),dp(2));
         LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(dp(66),dp(66)); lp.setMargins(dp(12),0,0,0); header.addView(logo,lp);
-        header.addView(heading); TextView menu=action("☰",0xFF657CEB,Color.WHITE,()->showSettings()); LinearLayout.LayoutParams mp=new LinearLayout.LayoutParams(dp(46),dp(46)); mp.setMargins(dp(8),0,0,0); header.addView(menu,mp); content.addView(header);
+        header.addView(heading); TextView menu=label("☰",27,isDark()?0xFFE7ECF5:0xFF34415D,true); menu.setGravity(Gravity.CENTER); menu.setPadding(dp(8),dp(5),dp(8),dp(5)); menu.setBackgroundColor(Color.TRANSPARENT); menu.setOnClickListener(v->openDrawer()); LinearLayout.LayoutParams mp=new LinearLayout.LayoutParams(dp(46),dp(46)); mp.setMargins(dp(8),0,0,0); header.addView(menu,mp); content.addView(header);
 
         LinearLayout hero=verticalCard(); LinearLayout.LayoutParams hp=new LinearLayout.LayoutParams(-1,-2); hp.setMargins(0,dp(22),0,dp(14)); content.addView(hero,hp);
         hero.addView(label("مجموع حافظهٔ کش",14,0xFF65708A,false));
@@ -120,8 +124,7 @@ public class MainActivity extends Activity {
 
         LinearLayout tools=new LinearLayout(this); tools.setGravity(Gravity.CENTER_VERTICAL); tools.setOrientation(LinearLayout.HORIZONTAL);
         TextView section=label("برنامه‌های نصب‌شده",18,0xFF29334B,true); tools.addView(section,new LinearLayout.LayoutParams(0,-2,1));
-        refreshView=action("↻  تازه‌سازی",0xFF657CEB,Color.WHITE,()->{ if(refreshView!=null) ObjectAnimator.ofFloat(refreshView,"rotation",0f,360f).setDuration(650).start(); loadApps(); }); tools.addView(refreshView);
-        TextView clearAll=action("پاک‌سازی همه کش‌ها",0xFF1B9A83,Color.WHITE,()->clearAllCaches()); LinearLayout.LayoutParams cap=new LinearLayout.LayoutParams(-2,-2); cap.setMargins(dp(7),0,0,0); tools.addView(clearAll,cap);
+        refreshView=label("↻",27,0xFF657CEB,true); refreshView.setGravity(Gravity.CENTER); refreshView.setBackgroundColor(Color.TRANSPARENT); refreshView.setPadding(dp(10),dp(4),dp(10),dp(4)); refreshView.setContentDescription(isFa()?"تازه‌سازی":"Refresh"); refreshView.setOnClickListener(v->{ if(refreshView!=null) ObjectAnimator.ofFloat(refreshView,"rotation",0f,360f).setDuration(650).start(); loadApps(); }); tools.addView(refreshView);
         LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(-1,-2); tp.setMargins(0,dp(5),0,dp(8)); content.addView(tools,tp);
 
         hint=label("",11,0xFF65718A,false); hint.setPadding(dp(4),0,dp(4),dp(8)); content.addView(hint);
@@ -219,32 +222,71 @@ public class MainActivity extends Activity {
         card.setForeground(new android.graphics.drawable.RippleDrawable(
                 android.content.res.ColorStateList.valueOf(0x22705CE8), null, null));
         card.setOnClickListener(v->manage.run());
-        TextView open=action("مدیریت",0xFFE8EDFC,0xFF4058B2,manage);
+        TextView open=action("پاکسازی",0xFFE8EDFC,0xFF4058B2,manage);
         LinearLayout.LayoutParams op=new LinearLayout.LayoutParams(-2,-2); op.setMargins(dp(8),0,0,0); card.addView(open,op);
     }
 
-    private void clearAllCaches() {
-        new AlertDialog.Builder(this).setTitle(tr("پاک‌سازی همه کش‌ها")).setMessage(tr("برای پاک‌سازی کش برنامه‌ها، پنجره مدیریت حافظه اندروید باز می‌شود. نتیجه به نسخه اندروید و مجوزهای سیستم بستگی دارد."))
-        .setNegativeButton(isFa()?"انصراف":"Cancel",(d,w)->{}).setPositiveButton(isFa()?"ادامه":"Continue",(d,w)->{
-            try { Intent i=new Intent(StorageManager.ACTION_MANAGE_STORAGE); startActivityForResult(i,REQ_CLEAR_CACHE); }
-            catch(Exception e){ Toast.makeText(this,tr("امکان بازکردن مدیریت حافظه وجود ندارد."),Toast.LENGTH_LONG).show(); }
-        }).show();
-    }
+    private void showSettings() { openDrawer(); }
 
-    private void showSettings() {
-        LinearLayout box=new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL); box.setPadding(dp(20),dp(10),dp(20),dp(8));
-        TextView p=label("دسترسی‌ها",16,0xFF273653,true); box.addView(p);
-        LinearLayout accessRow=new LinearLayout(this); accessRow.setGravity(Gravity.CENTER_VERTICAL); accessRow.setPadding(0,dp(8),0,dp(12));
+    private void openDrawer() {
+        if (drawerOpen || rootLayout==null) return;
+        drawerOpen=true;
+        drawerLayer=new FrameLayout(this);
+        drawerLayer.setBackgroundColor(0x66000000);
+        drawerLayer.setAlpha(0f);
+        drawerLayer.setOnClickListener(v->closeDrawer());
+        int width=(int)(getResources().getDisplayMetrics().widthPixels*.84f);
+        drawerPanel=new FrameLayout(this);
+        drawerPanel.setBackground(glass(isDark()?0xEE202A3C:0xEFFFFFFF,isDark()?0xE928344B:0xEAF5F7FF,isDark()?0x887D91B9:0x99FFFFFF));
+        drawerPanel.setElevation(dp(18));
+        MosaicView texture=new MosaicView(this);
+        drawerPanel.addView(texture,new FrameLayout.LayoutParams(-1,-1));
+        ScrollView scroll=new ScrollView(this); scroll.setFillViewport(true);
+        LinearLayout box=new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(22),dp(46),dp(22),dp(26)); box.setLayoutDirection(isFa()?View.LAYOUT_DIRECTION_RTL:View.LAYOUT_DIRECTION_LTR);
+        scroll.addView(box); drawerPanel.addView(scroll);
+        LinearLayout titleRow=new LinearLayout(this); titleRow.setGravity(Gravity.CENTER_VERTICAL);
+        TextView title=label("تنظیمات",23,0xFF273653,true); titleRow.addView(title,new LinearLayout.LayoutParams(0,-2,1));
+        TextView close=label("×",30,0xFF68758F,true); close.setGravity(Gravity.CENTER); close.setOnClickListener(v->closeDrawer()); titleRow.addView(close,new LinearLayout.LayoutParams(dp(42),dp(42)));
+        box.addView(titleRow);
+        TextView permissions=label("دسترسی‌ها",16,0xFF273653,true); LinearLayout.LayoutParams sectionP=new LinearLayout.LayoutParams(-1,-2); sectionP.topMargin=dp(28); box.addView(permissions,sectionP);
+        LinearLayout accessRow=new LinearLayout(this); accessRow.setGravity(Gravity.CENTER_VERTICAL); accessRow.setPadding(0,dp(10),0,dp(18));
         TextView accessLabel=label("دسترسی آمار مصرف",14,0xFF39445B,false); accessRow.addView(accessLabel,new LinearLayout.LayoutParams(0,-2,1));
-        Switch access=new Switch(this); access.setChecked(hasUsageAccess()); access.setOnClickListener(v->{ try { startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)); } catch(Exception ignored){} Toast.makeText(this,tr("برای تغییر وضعیت، صفحه دسترسی آمار مصرف باز می‌شود. خاموش‌کردن دسترسی باید از همان صفحه انجام شود."),Toast.LENGTH_LONG).show(); }); accessRow.addView(access); box.addView(accessRow);
+        Switch access=new Switch(this); access.setChecked(hasUsageAccess()); access.setOnClickListener(v->{try{startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS));}catch(Exception ignored){} Toast.makeText(this,tr("برای تغییر وضعیت، صفحه دسترسی آمار مصرف باز می‌شود. خاموش‌کردن دسترسی باید از همان صفحه انجام شود."),Toast.LENGTH_LONG).show();}); accessRow.addView(access); box.addView(accessRow);
         box.addView(label("قالب برنامه",16,0xFF273653,true));
         RadioGroup themes=new RadioGroup(this); themes.setOrientation(RadioGroup.VERTICAL);
         addChoice(themes,"مطابق دستگاه","system"); addChoice(themes,"روشن","light"); addChoice(themes,"تیره","dark"); box.addView(themes);
-        box.addView(label("زبان برنامه",16,0xFF273653,true));
+        LinearLayout.LayoutParams langP=new LinearLayout.LayoutParams(-1,-2); langP.topMargin=dp(22); box.addView(label("زبان برنامه",16,0xFF273653,true),langP);
         RadioGroup langs=new RadioGroup(this); langs.setOrientation(RadioGroup.VERTICAL); addChoice(langs,"English","en"); addChoice(langs,"فارسی","fa"); box.addView(langs);
-        AlertDialog dlg=new AlertDialog.Builder(this).setTitle(tr("تنظیمات")).setView(box).setPositiveButton(isFa()?"بستن":"Close",(d,w)->{}).create();
-        dlg.setOnShowListener(v->{ for(int i=0;i<themes.getChildCount();i++){RadioButton r=(RadioButton)themes.getChildAt(i); r.setChecked(r.getTag().equals(prefs().getString("theme","system"))); r.setOnClickListener(x->{prefs().edit().putString("theme",(String)r.getTag()).apply(); dlg.dismiss(); recreate();});} for(int i=0;i<langs.getChildCount();i++){RadioButton r=(RadioButton)langs.getChildAt(i); r.setChecked(r.getTag().equals(prefs().getString("language","en"))); r.setOnClickListener(x->{prefs().edit().putString("language",(String)r.getTag()).apply(); dlg.dismiss(); recreate();});} }); dlg.show();
+        FrameLayout.LayoutParams panelParams=new FrameLayout.LayoutParams(width,-1,isFa()?Gravity.RIGHT:Gravity.LEFT);
+        drawerLayer.addView(drawerPanel,panelParams);
+        rootLayout.addView(drawerLayer,new FrameLayout.LayoutParams(-1,-1));
+        drawerPanel.setTranslationX(isFa()?width:-width);
+        drawerLayer.animate().alpha(1f).setDuration(180).start();
+        drawerPanel.animate().translationX(0).setDuration(300).setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
+        for(int i=0;i<themes.getChildCount();i++){RadioButton r=(RadioButton)themes.getChildAt(i);r.setChecked(r.getTag().equals(prefs().getString("theme","system")));r.setOnClickListener(v->{prefs().edit().putString("theme",(String)r.getTag()).apply();closeDrawer();new android.os.Handler().postDelayed(this::recreate,220);});}
+        for(int i=0;i<langs.getChildCount();i++){RadioButton r=(RadioButton)langs.getChildAt(i);r.setChecked(r.getTag().equals(prefs().getString("language","en")));r.setOnClickListener(v->{prefs().edit().putString("language",(String)r.getTag()).apply();closeDrawer();new android.os.Handler().postDelayed(this::recreate,220);});}
     }
+
+    private void closeDrawer() {
+        if(!drawerOpen || drawerLayer==null) return;
+        drawerOpen=false; final FrameLayout layer=drawerLayer; final FrameLayout panel=drawerPanel;
+        int width=(int)(getResources().getDisplayMetrics().widthPixels*.84f);
+        panel.animate().translationX(isFa()?width:-width).setDuration(220).withEndAction(()->{if(rootLayout!=null)rootLayout.removeView(layer);drawerLayer=null;drawerPanel=null;}).start();
+        layer.animate().alpha(0f).setDuration(180).start();
+    }
+
+    @Override public boolean dispatchTouchEvent(MotionEvent event) {
+        if(event.getAction()==MotionEvent.ACTION_DOWN){touchStartX=event.getX();touchStartY=event.getY();}
+        else if(event.getAction()==MotionEvent.ACTION_UP){
+            float dx=event.getX()-touchStartX,dy=event.getY()-touchStartY;
+            float edge=dp(28);
+            if(drawerOpen && Math.abs(dx)>dp(70) && Math.abs(dx)>Math.abs(dy)*1.25f && ((isFa()&&dx>0)||(!isFa()&&dx<0))){closeDrawer();return true;}
+            if(!drawerOpen && Math.abs(dx)>dp(75) && Math.abs(dx)>Math.abs(dy)*1.35f && ((isFa()&&touchStartX>getWidth()-edge&&dx<0)||(!isFa()&&touchStartX<edge&&dx>0))){openDrawer();return true;}
+        }
+        return super.dispatchTouchEvent(event);
+    }
+
     private void addChoice(RadioGroup group,String title,String value){ RadioButton r=new RadioButton(this); r.setText(title); r.setTextSize(14); r.setTag(value); group.addView(r); }
 
     private SharedPreferences prefs(){return getSharedPreferences(PREFS,MODE_PRIVATE);}
