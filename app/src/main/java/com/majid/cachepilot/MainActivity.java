@@ -102,8 +102,19 @@ public class MainActivity extends Activity {
 
         LinearLayout top=new LinearLayout(this); top.setGravity(Gravity.CENTER_VERTICAL);
         top.setLayoutDirection(isFa()?View.LAYOUT_DIRECTION_RTL:View.LAYOUT_DIRECTION_LTR);
-        TextView menu=label("≡",30,primary,true); menu.setGravity(Gravity.CENTER);
-        menu.setBackgroundColor(Color.TRANSPARENT); menu.setPadding(0,0,0,dp(3));
+        View menu=new View(this) {
+            private final Paint stroke=new Paint(Paint.ANTI_ALIAS_FLAG);
+            @Override protected void onDraw(Canvas canvas) {
+                super.onDraw(canvas);
+                stroke.setColor(primary); stroke.setStrokeWidth(dp(1.35f));
+                stroke.setStrokeCap(Paint.Cap.ROUND);
+                float cx=getWidth()/2f, cy=getHeight()/2f;
+                canvas.drawLine(cx-dp(10),cy-dp(6),cx+dp(10),cy-dp(6),stroke);
+                canvas.drawLine(cx-dp(10),cy,cx+dp(10),cy,stroke);
+                canvas.drawLine(cx-dp(10),cy+dp(6),cx+dp(10),cy+dp(6),stroke);
+            }
+        };
+        menu.setBackgroundColor(Color.TRANSPARENT); menu.setContentDescription(tr("تنظیمات"));
         menu.setOnClickListener(v->openDrawer());
         top.addView(menu,new LinearLayout.LayoutParams(dp(42),dp(48)));
         TextView pageTitle=label("CachePilot",27,primary,true);
@@ -122,8 +133,7 @@ public class MainActivity extends Activity {
         totalValue=label("در حال محاسبه…",34,primary,true); totalValue.setPadding(0,dp(8),0,dp(5)); summaryRow.addView(totalValue);
         LinearLayout stats=new LinearLayout(this); stats.setGravity(Gravity.CENTER_VERTICAL);
         appCount=label("— برنامه شناسایی‌شده",13,secondary,false); stats.addView(appCount,new LinearLayout.LayoutParams(0,-2,1));
-        TextView live=label("● زنده",12,isDark()?0xFF91D8B5:0xFF168653,true);
-        stats.addView(live); summaryRow.addView(stats); summary.addView(summaryRow);
+        summaryRow.addView(stats); summary.addView(summaryRow);
         LinearLayout.LayoutParams sumP=new LinearLayout.LayoutParams(-1,-2); sumP.bottomMargin=dp(20); content.addView(summary,sumP);
 
         addSectionTitle("گزارش مصرف");
@@ -139,7 +149,24 @@ public class MainActivity extends Activity {
         foot.setPadding(0,dp(6),0,0); historyInner.addView(foot);
         history.addView(historyInner); LinearLayout.LayoutParams histP=new LinearLayout.LayoutParams(-1,-2); histP.bottomMargin=dp(20); content.addView(history,histP);
 
-        addSectionTitle("برنامه‌های نصب‌شده");
+        LinearLayout appsHeader=new LinearLayout(this);
+        appsHeader.setGravity(Gravity.CENTER_VERTICAL);
+        appsHeader.setLayoutDirection(isFa()?View.LAYOUT_DIRECTION_RTL:View.LAYOUT_DIRECTION_LTR);
+        TextView installed=label("برنامه‌های نصب‌شده",14,secondary,true);
+        installed.setPadding(dp(8),0,dp(8),dp(9));
+        appsHeader.addView(installed,new LinearLayout.LayoutParams(0,-2,1));
+        TextView refresh=label("⟳",26,primary,false);
+        refresh.setGravity(Gravity.CENTER);
+        refresh.setBackgroundColor(Color.TRANSPARENT);
+        refresh.setContentDescription(tr("تازه‌سازی"));
+        refresh.setOnClickListener(v->{
+            ObjectAnimator.ofFloat(refresh,"rotation",0f,360f).setDuration(520).start();
+            loadApps();
+        });
+        appsHeader.addView(refresh,new LinearLayout.LayoutParams(dp(44),dp(42)));
+        LinearLayout.LayoutParams appsHeaderP=new LinearLayout.LayoutParams(-1,-2);
+        appsHeaderP.bottomMargin=dp(2);
+        content.addView(appsHeader,appsHeaderP);
         hint=label("",12,secondary,false); hint.setPadding(dp(4),0,dp(4),dp(10)); content.addView(hint);
         grantAccess=action("فعال‌سازی دسترسی آمار مصرف",isDark()?0xFF344A70:0xFFE5EDFF,isDark()?0xFFEAF1FF:0xFF2458B8,()->startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)));
         LinearLayout.LayoutParams gp=new LinearLayout.LayoutParams(-1,-2); gp.bottomMargin=dp(12); content.addView(grantAccess,gp);
@@ -252,6 +279,9 @@ public class MainActivity extends Activity {
             try{startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+a.pkg)));}
             catch(Exception e){Toast.makeText(this,tr("بازکردن تنظیمات ممکن نیست"),Toast.LENGTH_SHORT).show();}
         };
+        row.setClickable(true);
+        row.setFocusable(true);
+        row.setOnClickListener(v->manage.run());
         TextView clean=action(isFa()?"پاکسازی":"Clean",isDark()?0xFF303A4B:0xFFF0F2F7,isDark()?0xFFEAF0FF:0xFF303A50,manage);
         row.addView(clean);
         if(appList.getChildCount()>1){
@@ -335,10 +365,10 @@ public class MainActivity extends Activity {
 
     private void addSettingsIconRow(LinearLayout parent,String symbol,String title,View trailing) {
         LinearLayout row=new LinearLayout(this); row.setGravity(Gravity.CENTER_VERTICAL);
-        TextView icon=label(symbol,19,0xFF5475D8,true); icon.setGravity(Gravity.CENTER);
-        icon.setBackground(glass(isDark()?0xFF303D59:0xFFEAF0FF,isDark()?0xFF303D59:0xFFEAF0FF,isDark()?0xFF435477:0xFFE0E7F7));
-        LinearLayout.LayoutParams ip=new LinearLayout.LayoutParams(dp(42),dp(42)); row.addView(icon,ip);
-        TextView name=label(title,15,0xFF29334B,true);
+        TextView icon=label(symbol,20,isDark()?0xFFF2F2F4:0xFF08090B,true); icon.setGravity(Gravity.CENTER);
+        icon.setBackgroundColor(Color.TRANSPARENT);
+        LinearLayout.LayoutParams ip=new LinearLayout.LayoutParams(dp(30),dp(42)); row.addView(icon,ip);
+        TextView name=label(title,15,isDark()?0xFFF0F0F2:0xFF111216,true);
         LinearLayout.LayoutParams np=new LinearLayout.LayoutParams(0,-2,1); np.setMargins(dp(13),0,dp(8),0); row.addView(name,np);
         if(trailing!=null) row.addView(trailing);
         parent.addView(row);
