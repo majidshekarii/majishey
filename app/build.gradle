@@ -1,5 +1,7 @@
 plugins { id 'com.android.application' }
 
+def signingStoreFile = System.getenv('CACHEPILOT_KEYSTORE_FILE')
+
 android {
     namespace 'com.majid.cachepilot'
     compileSdk 35
@@ -7,8 +9,30 @@ android {
         applicationId 'com.majid.cachepilot'
         minSdk 26
         targetSdk 35
-        versionCode 2
-        versionName '1.3'
+        versionCode 3
+        versionName '1.4'
     }
-    buildTypes { release { minifyEnabled false } }
+
+    signingConfigs {
+        release {
+            if (signingStoreFile != null && !signingStoreFile.isBlank()) {
+                storeFile file(signingStoreFile)
+                storePassword System.getenv('CACHEPILOT_STORE_PASSWORD')
+                keyAlias System.getenv('CACHEPILOT_KEY_ALIAS')
+                keyPassword System.getenv('CACHEPILOT_KEY_PASSWORD')
+                enableV1Signing true
+                enableV2Signing true
+                enableV3Signing true
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (signingStoreFile != null && !signingStoreFile.isBlank()) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
 }
