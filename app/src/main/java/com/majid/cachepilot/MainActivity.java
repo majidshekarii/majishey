@@ -96,7 +96,7 @@ public class MainActivity extends Activity {
         ScrollView scroll=new ScrollView(this); scroll.setFillViewport(true); scroll.setClipToPadding(false);
         scroll.setVerticalScrollBarEnabled(false);
         content=new LinearLayout(this); content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(dp(20),dp(26),dp(20),dp(34));
+        content.setPadding(dp(20),dp(48),dp(20),dp(28));
         content.setLayoutDirection(isFa()?View.LAYOUT_DIRECTION_RTL:View.LAYOUT_DIRECTION_LTR);
         scroll.addView(content); root.addView(scroll); setContentView(root);
 
@@ -112,7 +112,7 @@ public class MainActivity extends Activity {
         if(isFa()) titleP.rightMargin=dp(3); else titleP.leftMargin=dp(3);
         top.addView(pageTitle,titleP);
         content.addView(top);
-        View topSpace=new View(this); content.addView(topSpace,new LinearLayout.LayoutParams(1,dp(24)));
+        View topSpace=new View(this); content.addView(topSpace,new LinearLayout.LayoutParams(1,dp(14)));
 
         addSectionTitle("وضعیت حافظه");
         LinearLayout summary=oneUiGroup();
@@ -274,7 +274,7 @@ public class MainActivity extends Activity {
         drawerLayer.setOnClickListener(v->closeDrawer());
         int width=(int)(getResources().getDisplayMetrics().widthPixels*.88f);
         drawerPanel=new FrameLayout(this);
-        drawerPanel.setBackgroundColor(isDark()?0xFF101116:0xFFF2F2F5);
+        drawerPanel.setBackgroundColor(isDark()?0xFF101116:0xFFFFFFFF);
         drawerPanel.setElevation(dp(20));
         ScrollView scroll=new ScrollView(this); scroll.setFillViewport(true); scroll.setClipToPadding(false);
         LinearLayout box=new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL);
@@ -282,18 +282,18 @@ public class MainActivity extends Activity {
         box.setLayoutDirection(isFa()?View.LAYOUT_DIRECTION_RTL:View.LAYOUT_DIRECTION_LTR);
         scroll.addView(box); drawerPanel.addView(scroll);
         LinearLayout titleRow=new LinearLayout(this); titleRow.setGravity(Gravity.CENTER_VERTICAL);
-        TextView title=label("تنظیمات",30,0xFF20263A,true);
+        TextView title=label("تنظیمات",30,isDark()?0xFFF4F4F6:0xFF08090B,true);
         titleRow.addView(title,new LinearLayout.LayoutParams(0,-2,1));
-        TextView close=label("×",30,0xFF68758F,true); close.setGravity(Gravity.CENTER);
+        TextView close=label("×",30,isDark()?0xFFE7E8EC:0xFF202124,true); close.setGravity(Gravity.CENTER);
         close.setOnClickListener(v->closeDrawer()); titleRow.addView(close,new LinearLayout.LayoutParams(dp(44),dp(44)));
         box.addView(titleRow);
-        TextView sub=label("مدیریت و شخصی‌سازی برنامه",13,0xFF8992A6,false);
+        TextView sub=label("مدیریت و شخصی‌سازی برنامه",13,isDark()?0xFFA6A7AE:0xFF77787F,false);
         LinearLayout.LayoutParams subp=new LinearLayout.LayoutParams(-1,-2); subp.topMargin=dp(3); subp.bottomMargin=dp(26); box.addView(sub,subp);
 
         addSettingsHeading(box,"دسترسی‌ها");
         LinearLayout accessCard=settingsCard(box);
         addSettingsIconRow(accessCard,"◉","دسترسی آمار مصرف",null);
-        Switch access=new Switch(this); access.setChecked(hasUsageAccess());
+        Switch access=new Switch(this); access.setChecked(hasUsageAccess());\n        access.setThumbTintList(android.content.res.ColorStateList.valueOf(isDark()?0xFFF0F0F0:0xFF111111));\n        access.setTrackTintList(android.content.res.ColorStateList.valueOf(isDark()?0xFF68686F:0xFFBDBDC2));
         access.setOnClickListener(v->{try{startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS));}catch(Exception ignored){} Toast.makeText(this,tr("برای تغییر وضعیت، صفحه دسترسی آمار مصرف باز می‌شود. خاموش‌کردن دسترسی باید از همان صفحه انجام شود."),Toast.LENGTH_LONG).show();});
         addTrailingControl(accessCard,access);
 
@@ -320,14 +320,14 @@ public class MainActivity extends Activity {
     }
 
     private void addSettingsHeading(LinearLayout parent,String text) {
-        TextView heading=label(text,14,0xFF758098,true);
+        TextView heading=label(text,14,isDark()?0xFFB8BAC2:0xFF5F6067,true);
         LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2); p.topMargin=dp(23); p.bottomMargin=dp(9); parent.addView(heading,p);
     }
 
     private LinearLayout settingsCard(LinearLayout parent) {
         LinearLayout card=new LinearLayout(this); card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(dp(16),dp(12),dp(16),dp(12));
-        card.setBackground(glass(isDark()?0xFF222833:0xFFFFFFFF,isDark()?0xFF202630:0xFFFFFFFF,isDark()?0xFF303A49:0xFFE7EAF1));
+        card.setBackground(glass(isDark()?0xFF202127:0xFFFFFFFF,isDark()?0xFF202127:0xFFFFFFFF,isDark()?0xFF34353B:0x00FFFFFF));
         LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2); parent.addView(card,p); return card;
     }
 
@@ -367,7 +367,16 @@ public class MainActivity extends Activity {
         return super.dispatchTouchEvent(event);
     }
 
-    private void addChoice(RadioGroup group,String title,String value){ RadioButton r=new RadioButton(this); r.setText(tr(title)); r.setTextSize(14); r.setTextColor(isDark()?0xFFE7ECF5:0xFF39445B); r.setPadding(dp(8),dp(7),dp(8),dp(7)); r.setTag(value); group.addView(r); }
+    private void addChoice(RadioGroup group,String title,String value){
+        RadioButton r=new RadioButton(this); r.setText(tr(title)); r.setTextSize(14);
+        r.setTextColor(isDark()?0xFFE7E7EA:0xFF171719);
+        r.setPadding(dp(8),dp(7),dp(8),dp(7)); r.setTag(value);
+        int[][] states=new int[][]{new int[]{android.R.attr.state_checked},new int[]{}};
+        int checked=isDark()?0xFFF2F2F2:0xFF111111;
+        int unchecked=isDark()?0xFF85858B:0xFF77777D;
+        r.setButtonTintList(new android.content.res.ColorStateList(states,new int[]{checked,unchecked}));
+        group.addView(r);
+    }
 
     private SharedPreferences prefs(){return getSharedPreferences(PREFS,MODE_PRIVATE);}
     private void saveToday(long total) {
