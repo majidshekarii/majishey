@@ -50,7 +50,7 @@ public class MainActivity extends Activity {
     private boolean drawerOnRight() { return isFa(); }
     private String tr(String s) {
         if (isFa()) return s;
-        String[][] m={{"مدیریت هوشمند حافظهٔ کش","Smart cache manager"},{"مجموع حافظهٔ کش","Total cache size"},{"در حال محاسبه…","Calculating…"},{"برنامه‌های نصب‌شده","Installed apps"},{"تازه‌سازی","Refresh"},{"فعال‌سازی دسترسی آمار مصرف","Enable Usage Access"},{"برای نمایش آمار، دسترسی Usage access را فعال کن.","Enable Usage Access to view statistics."},{"روند ۳۰ روز اخیر","Last 30 days"},{"ثبت روزانه","Daily log"},{"مجموع کش برنامه‌ها در هر روز · از زمان فعال‌سازی","Daily app cache total · since activation"},{"سوابق از این روز به بعد، با بازکردن برنامه ذخیره می‌شوند.","History is saved each time you open the app."},{"مدیریت","Clean"},{"پاکسازی","Clean"},{" کش"," cache"},{"برنامه قابل‌مدیریت","manageable apps"},{"نیازمند دسترسی","Permission required"},{"برای نمایش آمار، دسترسی لازم است","Usage access is required"},{"۳۰ روز قبل","30 days ago"},{"امروز","Today"},{"زنده","LIVE"},{"پاک‌سازی همه کش‌ها","Clear all app caches"},{"تنظیمات","Settings"},{"دسترسی‌ها","Permissions"},{"قالب برنامه","App theme"},{"زبان برنامه","App language"},{"روشن","Light"},{"تیره","Dark"},{"مطابق دستگاه","System default"},{"فارسی","Persian"},{"انگلیسی","English"},{"برای تغییر وضعیت، صفحه دسترسی آمار مصرف باز می‌شود. خاموش‌کردن دسترسی باید از همان صفحه انجام شود.","Usage Access settings will open. Revoke access there to turn it off."},{"برای پاک‌سازی کش برنامه‌ها، پنجره مدیریت حافظه اندروید باز می‌شود. نتیجه به نسخه اندروید و مجوزهای سیستم بستگی دارد.","Android storage management will open. Available cache cleanup depends on Android and system permissions."},{"امکان بازکردن مدیریت حافظه وجود ندارد.","Could not open storage management."},{"دسترسی آمار مصرف","Usage access"},{"دسترسی‌ها","Permissions"},{"قالب برنامه","App theme"},{"زبان برنامه","App language"},{"تنظیمات","Settings"},{"وضعیت حافظه","Storage status"},{"گزارش مصرف","Usage report"},{"سوابق از زمان فعال‌سازی دسترسی ذخیره می‌شوند.","History is saved after enabling Usage Access."}};
+        String[][] m={{"مدیریت هوشمند حافظهٔ کش","Smart cache manager"},{"مدیریت و شخصی‌سازی برنامه","Manage and personalise the app"},{"برنامه شناسایی‌شده","detected apps"},{"برنامه شناسایی‌نشده","Unidentified app"},{"برنامه‌ی شناسایی نشده","Unidentified app"},{"مجموع حافظهٔ کش","Total cache size"},{"در حال محاسبه…","Calculating…"},{"برنامه‌های نصب‌شده","Installed apps"},{"تازه‌سازی","Refresh"},{"فعال‌سازی دسترسی آمار مصرف","Enable Usage Access"},{"برای نمایش آمار، دسترسی Usage access را فعال کن.","Enable Usage Access to view statistics."},{"روند ۳۰ روز اخیر","Last 30 days"},{"ثبت روزانه","Daily log"},{"مجموع کش برنامه‌ها در هر روز · از زمان فعال‌سازی","Daily app cache total · since activation"},{"سوابق از این روز به بعد، با بازکردن برنامه ذخیره می‌شوند.","History is saved each time you open the app."},{"مدیریت","Clean"},{"پاکسازی","Clean"},{" کش"," cache"},{"برنامه قابل‌مدیریت","manageable apps"},{"نیازمند دسترسی","Permission required"},{"برای نمایش آمار، دسترسی لازم است","Usage access is required"},{"۳۰ روز قبل","30 days ago"},{"امروز","Today"},{"زنده","LIVE"},{"پاک‌سازی همه کش‌ها","Clear all app caches"},{"تنظیمات","Settings"},{"دسترسی‌ها","Permissions"},{"قالب برنامه","App theme"},{"زبان برنامه","App language"},{"روشن","Light"},{"تیره","Dark"},{"مطابق دستگاه","System default"},{"فارسی","Persian"},{"انگلیسی","English"},{"برای تغییر وضعیت، صفحه دسترسی آمار مصرف باز می‌شود. خاموش‌کردن دسترسی باید از همان صفحه انجام شود.","Usage Access settings will open. Revoke access there to turn it off."},{"برای پاک‌سازی کش برنامه‌ها، پنجره مدیریت حافظه اندروید باز می‌شود. نتیجه به نسخه اندروید و مجوزهای سیستم بستگی دارد.","Android storage management will open. Available cache cleanup depends on Android and system permissions."},{"امکان بازکردن مدیریت حافظه وجود ندارد.","Could not open storage management."},{"دسترسی آمار مصرف","Usage access"},{"دسترسی‌ها","Permissions"},{"قالب برنامه","App theme"},{"زبان برنامه","App language"},{"تنظیمات","Settings"},{"وضعیت حافظه","Storage status"},{"گزارش مصرف","Usage report"},{"سوابق از زمان فعال‌سازی دسترسی ذخیره می‌شوند.","History is saved after enabling Usage Access."}};
         for(String[] p:m) if(s.equals(p[0])) return p[1];
         return s;
     }
@@ -106,12 +106,12 @@ public class MainActivity extends Activity {
             private final Paint stroke=new Paint(Paint.ANTI_ALIAS_FLAG);
             @Override protected void onDraw(Canvas canvas) {
                 super.onDraw(canvas);
-                stroke.setColor(primary); stroke.setStrokeWidth(dp(1.35f));
+                stroke.setColor(primary); stroke.setStrokeWidth(dp(1.55f));
                 stroke.setStrokeCap(Paint.Cap.ROUND);
                 float cx=getWidth()/2f, cy=getHeight()/2f;
-                canvas.drawLine(cx-dp(10),cy-dp(6),cx+dp(10),cy-dp(6),stroke);
-                canvas.drawLine(cx-dp(10),cy,cx+dp(10),cy,stroke);
-                canvas.drawLine(cx-dp(10),cy+dp(6),cx+dp(10),cy+dp(6),stroke);
+                canvas.drawLine(cx-dp(9),cy-dp(6),cx+dp(9),cy-dp(6),stroke);
+                canvas.drawLine(cx-dp(9),cy,cx+dp(5),cy,stroke);
+                canvas.drawLine(cx-dp(9),cy+dp(6),cx+dp(1),cy+dp(6),stroke);
             }
         };
         menu.setBackgroundColor(Color.TRANSPARENT); menu.setContentDescription(tr("تنظیمات"));
@@ -331,13 +331,13 @@ public class MainActivity extends Activity {
 
         addSettingsHeading(box,"قالب برنامه");
         LinearLayout themeCard=settingsCard(box);
-        addSettingsIconRow(themeCard,"◐","حالت نمایش",null);
+        
         RadioGroup themes=new RadioGroup(this); themes.setOrientation(RadioGroup.VERTICAL);
         addChoice(themes,"مطابق دستگاه","system"); addChoice(themes,"روشن","light"); addChoice(themes,"تیره","dark");
         themeCard.addView(themes);
         addSettingsHeading(box,"زبان برنامه");
         LinearLayout langCard=settingsCard(box);
-        addSettingsIconRow(langCard,"文","زبان نمایش",null);
+        
         RadioGroup langs=new RadioGroup(this); langs.setOrientation(RadioGroup.VERTICAL);
         addChoice(langs,"English","en"); addChoice(langs,"فارسی","fa");
         langCard.addView(langs);
