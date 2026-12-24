@@ -282,7 +282,7 @@ public class MainActivity extends Activity {
             float dx=event.getX()-touchStartX,dy=event.getY()-touchStartY;
             float edge=dp(28);
             if(drawerOpen && Math.abs(dx)>dp(70) && Math.abs(dx)>Math.abs(dy)*1.25f && ((isFa()&&dx>0)||(!isFa()&&dx<0))){closeDrawer();return true;}
-            if(!drawerOpen && Math.abs(dx)>dp(75) && Math.abs(dx)>Math.abs(dy)*1.35f && ((isFa()&&touchStartX>getWidth()-edge&&dx<0)||(!isFa()&&touchStartX<edge&&dx>0))){openDrawer();return true;}
+            if(!drawerOpen && Math.abs(dx)>dp(75) && Math.abs(dx)>Math.abs(dy)*1.35f && ((isFa()&&touchStartX>getResources().getDisplayMetrics().widthPixels-edge&&dx<0)||(!isFa()&&touchStartX<edge&&dx>0))){openDrawer();return true;}
         }
         return super.dispatchTouchEvent(event);
     }
